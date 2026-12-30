@@ -60,16 +60,34 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 window.addEventListener('hashchange', () => openQuestion(location.hash))
 openQuestion(location.hash)
 
-const steps = [...document.querySelectorAll('.steps details')]
+const versions = document.querySelector('.versions')
+const controls = [...versions.querySelectorAll('button')]
+const tours = [...document.querySelectorAll('.steps')]
+const stages = [...document.querySelectorAll('.stage')]
+function showVersion(version) {
+  controls.forEach((option, i) => {
+    option.setAttribute('aria-pressed', String(i === version))
+    tours[i].hidden = stages[i].hidden = i !== version
+  })
+}
+versions.hidden = false
+if (new URLSearchParams(location.search).get('preview') === '1.4') showVersion(1)
+controls.forEach((button, version) => {
+  button.addEventListener('click', () => showVersion(version))
+})
 const shots = [...document.querySelectorAll('.shot')]
-steps.forEach((step, index) => {
-  step.addEventListener('toggle', () => {
-    if (!step.open) return
-    steps.forEach((other) => {
-      if (other !== step) other.open = false
-    })
-    shots.forEach((shot, i) => {
-      shot.hidden = i !== index
+tours.forEach((tour, version) => {
+  const steps = tour.querySelectorAll('details')
+  const screens = stages[version].querySelectorAll('.shot')
+  steps.forEach((step, index) => {
+    step.addEventListener('toggle', () => {
+      if (!step.open) return
+      steps.forEach((other) => {
+        if (other !== step) other.open = false
+      })
+      screens.forEach((shot, i) => {
+        shot.hidden = i !== index
+      })
     })
   })
 })
@@ -179,7 +197,7 @@ function revealSections() {
         if (!isIntersecting) continue
         if (target.matches('.stage')) {
           if (intersectionRatio < 0.35) continue
-          target.classList.add('demonstrating')
+        if (target === stages[0]) target.classList.add('demonstrating')
         }
         observer.unobserve(target)
         if (target === meter) {

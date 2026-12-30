@@ -1,5 +1,7 @@
 # Fragment
 
+This branch contains the **1.4 desktop preview**. The public Windows download below is the 1.3 release.
+
 Open a split download from any part. Preview the files, check the set and extract just what you need. Fragment runs offline on 64-bit Windows.
 
 **[Download Fragment for Windows x64](https://github.com/BGx-11/Fragment/releases/latest/download/Fragment-Windows-x64.zip)** · [Release notes and SHA-256](https://github.com/BGx-11/Fragment/releases/latest)
@@ -7,6 +9,15 @@ Open a split download from any part. Preview the files, check the set and extrac
 Unzip the download into a writable folder and run `Fragment.exe`. You need .NET Framework 4.8. The executable is unsigned. You can compare the output of `Get-FileHash .\Fragment-Windows-x64.zip` with the checksum in the release.
 
 ![Fragment with an archive drop area, file picker and destination selector](https://raw.githubusercontent.com/BGx-11/Fragment/main/docs/fragment.png)
+
+## In the 1.4 preview
+
+- **Test archive** (Ctrl+T) checks an entire set from the home screen or preview without extracting it.
+- **Check space** (Ctrl+D) compares your selection with the space available at the destination. Click the free-space indicator to check a different selection.
+- **Compare modes** reads the archive to estimate both methods without writing output, deleting parts or starting a recovery job. It requires a supported archive on a fixed local NTFS drive, all files selected and the default destination. The app checks again before extraction. Tiny archives can need more room for checkpoints than for ordinary extraction.
+- **Resume** (Ctrl+R) lists paused jobs or opens a file picker for a `.fragment-resume` checkpoint.
+- **Recent** remembers the last five archives in memory until you clear the list or quit Fragment.
+- **Find files** accepts extension lists such as `*.jpg;*.png`. Choose **Only matches** to select just those files.
 
 **Short on disk space?** [Free space while extracting](#extract-on-one-drive-with-limited-free-space) can reclaim space on the same NTFS drive. It permanently deletes parts of the original as it goes. Use it only for replaceable downloads. Normal extraction keeps your archive.
 

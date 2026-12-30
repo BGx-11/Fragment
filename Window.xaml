@@ -87,6 +87,26 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <Style x:Key="QuickTool" TargetType="Button" BasedOn="{StaticResource Lite}">
+   <Setter Property="Height" Value="62"/>
+   <Setter Property="FontSize" Value="14"/>
+   <Setter Property="Margin" Value="4,0"/>
+   <Setter Property="Padding" Value="2,0"/>
+  </Style>
+  <Style x:Key="ToolGlyph" TargetType="Path">
+   <Setter Property="Stroke" Value="#CE470F"/>
+   <Setter Property="StrokeLineJoin" Value="Round"/>
+   <Setter Property="StrokeStartLineCap" Value="Round"/>
+   <Setter Property="StrokeEndLineCap" Value="Round"/>
+   <Setter Property="StrokeThickness" Value="1.7"/>
+   <Setter Property="Margin" Value="0,0,13,0"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="ToolHint" TargetType="TextBlock" BasedOn="{StaticResource Small}">
+   <Setter Property="Margin" Value="0,3,0,0"/>
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="FontWeight" Value="Normal"/>
+  </Style>
  </Window.Resources>
  <Grid x:Name="Root" Background="#F6F5F2">
   <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -94,6 +114,9 @@
    <Image x:Name="Logo" Width="27" Height="27" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality"/>
    <TextBlock Text="Fragment" Style="{StaticResource Heading}" VerticalAlignment="Center" FontSize="19"/>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+    <Button x:Name="Recent" Content="Recent  ▾" Style="{StaticResource Lite}" Foreground="{StaticResource Muted}" Visibility="Collapsed" ToolTip="Recently opened in this session">
+     <Button.ContextMenu><ContextMenu/></Button.ContextMenu>
+    </Button>
     <Button x:Name="Resume" Style="{StaticResource Lite}" Foreground="#B63908" Content="Resume" Visibility="Collapsed"/>
     <Button x:Name="Passwords" Style="{StaticResource Lite}" Foreground="{StaticResource Muted}" ToolTip="Manage saved ZIP passwords">
      <StackPanel Orientation="Horizontal">
@@ -138,92 +161,62 @@
        </Rectangle>
        <Grid MaxWidth="1130">
         <Grid.ColumnDefinitions><ColumnDefinition Width="52*"/><ColumnDefinition Width="48*"/></Grid.ColumnDefinitions>
-        <StackPanel x:Name="Intro" Margin="50,0,0,6" VerticalAlignment="Center">
-         <TextBlock x:Name="DropTitle" Text="Drop an archive" Style="{StaticResource Heading}" FontSize="40" FontWeight="Bold"/>
-         <TextBlock x:Name="DropCopy" Margin="2,10,0,26" FontSize="16" Foreground="{StaticResource Muted}" TextWrapping="Wrap" LineHeight="24" MaxWidth="318" HorizontalAlignment="Left" Text="Preview the files and choose what to extract."/>
+        <StackPanel x:Name="Intro" Margin="48,0,0,4" VerticalAlignment="Center">
+         <TextBlock x:Name="DropTitle" Style="{StaticResource Heading}" FontSize="39" FontWeight="Bold">Open an archive<Run Foreground="#F1591D">.</Run></TextBlock>
+         <TextBlock x:Name="DropCopy" Margin="1,11,0,24" FontSize="16" Foreground="#62615F" TextWrapping="Wrap" LineHeight="24" MaxWidth="345" HorizontalAlignment="Left" Text="Drop a file here to preview it. For a split download, choose any part of the set."/>
          <StackPanel Orientation="Horizontal">
-          <Button x:Name="Browse" Style="{StaticResource Primary}" Height="46" Padding="19,0" ToolTip="Open an archive (Ctrl+O)">
+          <Button x:Name="Browse" Style="{StaticResource Primary}" Height="44" Padding="18,0" ToolTip="Open an archive (Ctrl+O)" AutomationProperties.Name="Browse files">
            <StackPanel Orientation="Horizontal">
-            <Path Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M1,13 V2 Q1,1 2,1 H7 L9,4 H16 Q17,4 17,5 V7 M1,14 L4,7 H20 L17,15 H1Z" VerticalAlignment="Center"/>
-            <TextBlock Text="Browse files" Margin="11,0,0,0" FontSize="15"/>
+            <Path Stroke="White" StrokeThickness="1.55" StrokeLineJoin="Round" Data="M1,13 V2 Q1,1 2,1 H7 L9,4 H16 Q17,4 17,5 V7 M1,14 L4,7 H20 L17,15 H1Z" VerticalAlignment="Center"/>
+            <TextBlock Text="Browse files" Margin="10,0,0,0" FontSize="14"/>
            </StackPanel>
           </Button>
-          <Button x:Name="PasteFile" Content="Paste file" Style="{StaticResource Lite}" Height="40" Margin="9,0,0,0" ToolTip="Open a file copied in File Explorer (Ctrl+V)"/>
+          <Button x:Name="PasteFile" Height="44" Padding="14,0" Margin="10,0,0,0" ToolTip="Paste an archive copied in File Explorer (Ctrl+V)" AutomationProperties.Name="Paste file">
+           <StackPanel Orientation="Horizontal">
+            <Path Stroke="#4D4A47" StrokeThickness="1.45" StrokeLineJoin="Round" Data="M5,3H2V17H15V3H12 M5,1H12V5H5Z M5,9H12 M5,12H10" VerticalAlignment="Center"/>
+            <TextBlock Text="Paste file" Margin="8,0,0,0"/>
+           </StackPanel>
+          </Button>
          </StackPanel>
+         <Button x:Name="Formats" Style="{StaticResource Lite}" Content="ZIP   ·   7z   ·   RAR   ·   TAR   ·   More formats  →" Foreground="{StaticResource Muted}" HorizontalAlignment="Left" Margin="-8,9,0,0" Padding="10,0" FontSize="12" FontWeight="Normal" ToolTip="Formats and keyboard shortcuts (F1)"/>
         </StackPanel>
-        <Viewbox x:Name="Art" Grid.Column="1" Margin="4,10,24,4" MaxWidth="422" MaxHeight="374" Stretch="Uniform" IsHitTestVisible="False">
-         <Canvas Width="350" Height="315">
-          <Canvas.Resources>
-           <LinearGradientBrush x:Key="CaseFace" StartPoint=".1,0" EndPoint=".4,1"><GradientStop Color="#FF9B50" Offset="0"/><GradientStop Color="#FF6E27" Offset=".36"/><GradientStop Color="#F45B18" Offset="1"/></LinearGradientBrush>
-           <LinearGradientBrush x:Key="CaseSide" StartPoint="0,.4" EndPoint="1,.8"><GradientStop Color="#C83706" Offset="0"/><GradientStop Color="#EA5015" Offset=".8"/><GradientStop Color="#D8460C" Offset="1"/></LinearGradientBrush>
-           <LinearGradientBrush x:Key="Paper" StartPoint=".7,0" EndPoint=".4,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#FFFCF4" Offset=".54"/><GradientStop Color="#EBDECA" Offset="1"/></LinearGradientBrush>
-           <LinearGradientBrush x:Key="Card" StartPoint=".8,0" EndPoint=".1,1"><GradientStop Color="#FFECD0" Offset="0"/><GradientStop Color="#FFCA87" Offset=".7"/><GradientStop Color="#D27C36" Offset="1"/></LinearGradientBrush>
-           <LinearGradientBrush x:Key="Metal" StartPoint="0,0" EndPoint="1,.2"><GradientStop Color="#686459" Offset="0"/><GradientStop Color="#FDF6E7" Offset=".48"/><GradientStop Color="#978F80" Offset="1"/></LinearGradientBrush>
-          </Canvas.Resources>
-          <Ellipse Width="332" Height="109" Canvas.Top="202" Canvas.Left="12">
-           <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#5D603218" Offset="0"/><GradientStop Color="#2B8F4D2A" Offset=".57"/><GradientStop Color="#00A45D36" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
-          </Ellipse>
-          <Path Fill="#473520" Opacity=".13" Data="M38,235 L160,176 L316,225 L193,290 Z">
-           <Path.Effect><BlurEffect Radius="10"/></Path.Effect>
-          </Path>
-          <Path Fill="#FF9850" Stroke="#FFBD75" StrokeThickness="2" Data="M39,139 L145,87 Q150,84 157,86 L308,136 Q317,139 312,145 L197,203 L39,151 Q32,142 39,139"/>
-          <Path Fill="#B83A0B" Data="M47,143 L150,93 303,143 194,197Z"/>
-          <Path Stroke="#E87A31" StrokeThickness="1.2" StrokeDashArray="3 5" Data="M41,131 V95 L65,83 M313,128 V98 L294,91"/>
-          <Canvas x:Name="TopSheet">
-           <Canvas RenderTransform="1,.326,0,1,138,15">
-            <Path Data="M2,158 V8 Q2,1 8,1 H111 L144,34 V158 Z" Fill="#AC9B84" Stroke="#9F9482"/>
-            <Path Data="M0,158 V8 Q0,0 8,0 H110 L142,32 V158 Z" Fill="{StaticResource Paper}" Stroke="#D5C9B7"/>
-            <Path Fill="#D7CDBC" Data="M110,0 V24 Q110,32 118,32 H142Z"/>
-            <Path Stroke="#D5CBBB" StrokeThickness="3" Data="M18,22 H88 M18,32 H60"/>
-           </Canvas>
-           <Canvas RenderTransform="1,.326,0,1,112,49">
-            <Path Fill="#974C23" Stroke="#AB683F" Data="M0,141 V7 Q0,0 7,0 H70 Q75,0 79,6 L84,12 H152 Q157,12 157,19 V141Z"/>
-            <Path Fill="{StaticResource Card}" Stroke="#FFD298" Data="M-2,142 V8 Q-2,1 5,1 H69 Q74,1 77,6 L82,13 H150 Q155,13 155,20 V141Z"/>
-           </Canvas>
-           <Canvas RenderTransform="1,.326,0,1,86,81">
-            <Path Fill="#BDAA92" Stroke="#BBA992" Data="M0,124 V5 Q0,0 5,0 H143 Q150,0 150,7 V124Z"/>
-            <Path Fill="{StaticResource Paper}" Stroke="#D5CAAE" Data="M-2,125 V7 Q-2,1 5,1 H142 Q148,1 148,8 V125Z"/>
-            <Path Fill="#FFFDF7" Stroke="#EDE3CC" StrokeThickness="1.3" Data="M-6,127 V9 Q-6,4 0,4 H139 Q144,4 144,9 V127Z"/>
-            <Path Fill="#EAE4D8" Data="M58,4 H80 V116 H58Z"/>
-            <Path Stroke="#413F3A" StrokeThickness="4" Data="M60,6 H69 M69,11 H78 M60,16 H69 M69,21 H78 M60,26 H69 M69,31 H78 M60,36 H69 M69,41 H78 M60,46 H69"/>
-            <Path Data="M60,46 H78 L75,60 Q69,65 63,60Z" Fill="#4D4B44"/>
-            <Path Fill="{StaticResource Metal}" Stroke="#6B675F" StrokeThickness="1.2" Data="M65,50 H73 L76,77 Q76,81 72,81 H66 Q62,81 62,77Z M67,68 H71 V76 H67Z"/>
-           </Canvas>
+        <Button x:Name="Art" Grid.Column="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="4,3,23,0" Background="Transparent" BorderThickness="0" Height="Auto" IsTabStop="False" ToolTip="Choose an archive to preview" AutomationProperties.Name="Open an archive">
+         <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+         <Viewbox Stretch="Uniform" MaxHeight="430" MaxWidth="488">
+          <Canvas Width="660" Height="630">
+           <Path Data="M56 145h24m-12 -12v24 M536 81h16m-8 -8v16 M591 483h18m-9 -9v18" Stroke="#F66A25" StrokeThickness="2.6"/>
+           <Image x:Name="BottomSheet" Width="660" Height="630" RenderOptions.BitmapScalingMode="HighQuality"/>
+           <Image x:Name="MiddleSheet" Width="660" Height="630" RenderOptions.BitmapScalingMode="HighQuality"/>
+           <Image x:Name="TopSheet" Width="660" Height="630" RenderOptions.BitmapScalingMode="HighQuality"/>
           </Canvas>
-          <Path Fill="{StaticResource CaseSide}" Data="M193,194 L313,138 V228 Q313,234 306,237 L197,289 Q192,291 184,287Z"/>
-          <Path Fill="{StaticResource CaseFace}" Stroke="#FF8139" Data="M36,144 L197,196 V282 Q197,291 186,288 L46,242 Q36,239 36,228Z"/>
-          <Path Stroke="#FFA765" StrokeThickness="1.5" Data="M37,155 V228 Q37,238 46,241 L187,287"/>
-          <Path Fill="#C4430F" Data="M36,157 L197,209 V215 L36,163Z"/>
-          <Path Fill="#AB350B" Data="M197,209 L313,153 V158 L197,215Z"/>
-          <Path Fill="#FF8139" Data="M33,143 L198,197 V211 L36,158 Q33,157 33,152Z"/>
-          <Path Fill="#FFB568" Data="M33,143 L43,138 L208,192 L198,198Z"/>
-          <Path Fill="#FF9950" Data="M197,197 L307,142 L307,136 L316,139 L316,143 L197,202Z"/>
-          <Path Fill="#DD4711" Data="M197,198 L316,141 V150 Q316,153 313,155 L197,211Z"/>
-          <Path Stroke="#FFD183" StrokeThickness="2" Data="M34,144 L197,198"/>
-          <Path Stroke="#FFB55C" StrokeThickness="1.4" Data="M197,198 L315,140"/>
-          <Canvas RenderTransform="1,.326,0,1,74,187">
-           <Rectangle RadiusX="4" RadiusY="4" Width="83" Height="41" Fill="#BF3808" Canvas.Top="3" Canvas.Left="1"/>
-           <Rectangle RadiusX="4" RadiusY="4" Width="83" Height="41" Fill="#F9EFD8" Stroke="#FFD69C" StrokeThickness="2"/>
-           <Rectangle Width="30" Height="5" Canvas.Left="10" Canvas.Top="10" Fill="#4E473C"/>
-           <Path Data="M10,22 H71 M10,29 H46" Stroke="#B69E7E" StrokeThickness="2"/>
-           <Path Data="M54,8 V17 M58,8 V17 M60,8 V17 M65,8 V17 M70,8 V17" Stroke="#63523D" StrokeThickness="1.6"/>
-          </Canvas>
-          <Canvas RenderTransform="1,-.48,0,1,228,205">
-           <Rectangle RadiusX="6" RadiusY="6" Width="55" Height="18" Fill="#FF9553" Canvas.Top="2"/>
-           <Rectangle RadiusX="6" RadiusY="6" Width="55" Height="18" Fill="#802B11"/>
-           <Rectangle RadiusX="5" RadiusY="5" Width="53" Height="12" Fill="#482014" Canvas.Top="5" Canvas.Left="1"/>
-          </Canvas>
-          <Path Stroke="#FF8C4B" StrokeThickness="1.75" Data="M54,53 H68 M61,46 V60 M292,58 H302 M297,53 V63 M310,259 H322 M316,253 V265"/>
-         </Canvas>
-        </Viewbox>
+         </Viewbox>
+        </Button>
        </Grid>
       </Grid>
-      <Border Grid.Row="1" Margin="32,0,32,0" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="2,17,2,18">
-       <DockPanel>
-        <TextBlock x:Name="Formats" DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="#696762" FontSize="12" VerticalAlignment="Center" Text="ZIP    7Z    RAR    TAR    + more"/>
-        <Path Data="M0,4 L9,0 18,4 9,8Z M0,8 L9,12 18,8 M0,12 L9,16 18,12" Stroke="#CB500F" StrokeThickness="1.55" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,10,0"/>
-        <TextBlock Style="{StaticResource Small}" Text="Split archive? Keep all parts together and drop any one." VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-       </DockPanel>
+      <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="20,0" Padding="0,11,0,12">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Rectangle Grid.Column="1" Fill="{StaticResource Line}" Height="36"/>
+        <Rectangle Grid.Column="3" Fill="{StaticResource Line}" Height="36"/>
+        <Button x:Name="QuickTest" Style="{StaticResource QuickTool}" ToolTip="Choose an archive and verify it without extracting (Ctrl+T)" AutomationProperties.Name="Test archive">
+         <StackPanel Orientation="Horizontal">
+          <Path Style="{StaticResource ToolGlyph}" Data="M12,1 21,5V11Q21,18 12,23Q3,18 3,11V5Z M8,12l3,3 5,-6"/>
+          <StackPanel><TextBlock Text="Test archive"/><TextBlock Style="{StaticResource ToolHint}" Text="Check for errors"/></StackPanel>
+         </StackPanel>
+        </Button>
+        <Button x:Name="QuickSpace" Grid.Column="2" Style="{StaticResource QuickTool}" ToolTip="Preview storage needs without extracting (Ctrl+D)" AutomationProperties.Name="Check space">
+         <StackPanel Orientation="Horizontal">
+          <Path Style="{StaticResource ToolGlyph}" Data="M2,14 6,4H18L22,14V20H2Z M2,14H22 M15,17H16 M18,17H19"/>
+          <StackPanel><TextBlock Text="Check space"/><TextBlock Style="{StaticResource ToolHint}" Text="See what will fit"/></StackPanel>
+         </StackPanel>
+        </Button>
+        <Button x:Name="QuickResume" Grid.Column="4" Style="{StaticResource QuickTool}" ToolTip="Open a paused job or find a .fragment-resume file (Ctrl+R)" AutomationProperties.Name="Resume extraction">
+         <StackPanel Orientation="Horizontal">
+          <Path Style="{StaticResource ToolGlyph}" Data="M3,8A10,10 0 1 1 3,16 M3,2V8H9 M10,8V16L16,12Z"/>
+          <StackPanel><TextBlock Text="Resume"/><TextBlock x:Name="ResumeHint" Style="{StaticResource ToolHint}" Text="Open a checkpoint"/></StackPanel>
+         </StackPanel>
+        </Button>
+       </Grid>
       </Border>
      </Grid>
      <Grid x:Name="Preview" Visibility="Collapsed">
@@ -262,7 +255,7 @@
           <Button x:Name="Clear" DockPanel.Dock="Right" Style="{StaticResource Cap}" Width="24" Height="28" Visibility="Collapsed" Content="&#xE711;" AutomationProperties.Name="Clear search"/>
           <Grid>
            <TextBlock x:Name="Hint" Text="Find files" Style="{StaticResource Small}" VerticalAlignment="Center" IsHitTestVisible="False" Margin="2,0,0,0"/>
-           <TextBox x:Name="Search" VerticalContentAlignment="Center" Height="32" Background="Transparent" BorderThickness="0" FontSize="13" AutomationProperties.Name="Find files"/>
+           <TextBox x:Name="Search" VerticalContentAlignment="Center" Height="32" Background="Transparent" BorderThickness="0" FontSize="13" AutomationProperties.Name="Find files" ToolTip="Search a name or folder, or filter by type with *.jpg;*.png (Ctrl+F)"/>
           </Grid>
          </DockPanel>
         </Border>
@@ -342,10 +335,12 @@
    <DockPanel Grid.Row="1" Margin="6,16,5,0">
     <Button x:Name="Change" DockPanel.Dock="Right" Content="Change folder" FontSize="13" Padding="14,0"/>
     <Button x:Name="Reset" DockPanel.Dock="Right" Style="{StaticResource Lite}" Content="Reset" Visibility="Collapsed" Margin="0,0,7,0" ToolTip="Use the archive’s folder"/>
-    <StackPanel x:Name="DriveStatus" Visibility="Collapsed" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="4,0,20,0" Width="130">
+    <Button x:Name="DriveStatus" Visibility="Collapsed" DockPanel.Dock="Right" Style="{StaticResource Lite}" Height="38" Margin="0,0,10,0" ToolTip="Check space for the selected files (Ctrl+D)" AutomationProperties.Name="Check space for selection">
+     <StackPanel Width="138">
      <TextBlock x:Name="Capacity" Style="{StaticResource Small}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" FontSize="12"/>
      <ProgressBar x:Name="Disk" Height="4" Margin="0,6,0,0" BorderThickness="0" Background="#E4E1D9" Foreground="#827E76"/>
-    </StackPanel>
+     </StackPanel>
+    </Button>
     <Path Data="M0,6 V3 Q0,1 2,1 H8 L11,4 H21 Q23,4 23,6 V17 Q23,19 21,19 H2 Q0,19 0,17 Z M0,8 H23" Stroke="#585552" StrokeLineJoin="Round" StrokeThickness="1.6" VerticalAlignment="Center" Margin="0,0,14,0"/>
     <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
      <TextBlock Style="{StaticResource Small}" Text="Extract to"/>
@@ -353,7 +348,7 @@
     </StackPanel>
    </DockPanel>
    <Border x:Name="Hover" BorderBrush="{StaticResource Orange}" BorderThickness="2" Background="#EBFFF6F0" CornerRadius="18" Visibility="Collapsed" IsHitTestVisible="False">
-    <TextBlock Text="Release to open" Style="{StaticResource Heading}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    <TextBlock x:Name="DropAction" Text="Release to open" Style="{StaticResource Heading}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
    </Border>
   </Grid>
   <Border x:Name="Veil" Grid.Row="1" Visibility="Collapsed" Background="#550F100F" KeyboardNavigation.TabNavigation="Cycle">
@@ -366,6 +361,21 @@
      <ScrollViewer x:Name="DetailBox" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto" MaxHeight="220" Focusable="False">
       <TextBlock x:Name="Detail" Foreground="#595857" TextWrapping="Wrap" LineHeight="21"/>
      </ScrollViewer>
+     <StackPanel x:Name="StoragePlan" Visibility="Collapsed" Margin="0,12,0,0">
+      <DockPanel>
+       <TextBlock x:Name="NormalNeed" DockPanel.Dock="Right" FontWeight="SemiBold"/>
+       <TextBlock Text="Normal extraction"/>
+      </DockPanel>
+      <ProgressBar x:Name="NormalBar" Height="6" Margin="0,7,0,0" BorderThickness="0" Foreground="#646563" Background="#EBEAE7"/>
+      <StackPanel x:Name="SpaceComparison" Visibility="Collapsed" Margin="0,14,0,0">
+       <DockPanel>
+        <TextBlock x:Name="SaverNeed" DockPanel.Dock="Right" FontWeight="SemiBold"/>
+        <TextBlock Text="Space saving"/>
+       </DockPanel>
+       <ProgressBar x:Name="SaverBar" Height="6" Margin="0,7,0,0" BorderThickness="0" Foreground="#F35C22" Background="#EBEAE7"/>
+      </StackPanel>
+      <TextBlock x:Name="PlanHint" Style="{StaticResource Small}" Margin="0,16,0,0" TextWrapping="Wrap" LineHeight="19"/>
+     </StackPanel>
      <CheckBox x:Name="AllowRemoval" Visibility="Collapsed" Margin="0,14,0,0"
        Foreground="#932E0E" FontWeight="SemiBold" VerticalContentAlignment="Center"
        Content="I can replace this archive if something goes wrong."/>

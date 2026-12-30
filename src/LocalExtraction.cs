@@ -176,7 +176,36 @@ namespace Fragment
                 Display.Bytes(Math.Max(0,need-available))+" and try again.");
         }
 
-        void Measure(Archive original)
+        // The comparison tool never takes a write handle or creates a job on disk.
+        // Extraction measures again under exclusive locks before asking for consent.
+        internal static long Estimate(Archive archive, string pass, CancellationToken token, Action<int> report)
+        {
+            Require(SpaceSaver.Eligible(archive), "This archive only supports normal extraction.");
+            token.ThrowIfCancellationRequested();
+            archive.Set.Check();
+            Ntfs.Drive(archive.Set.DirectoryName);
+            var mode = new SpaceSaver(archive, token, report, null);
+            var reader = new LocalExtraction(mode, pass);
+            try
+            {
+                foreach (var file in archive.Set.Files)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var blocked = FileAttributes.ReadOnly | FileAttributes.ReparsePoint | FileAttributes.Offline |
+                        FileAttributes.Encrypted | FileAttributes.Compressed | FileAttributes.System | FileAttributes.SparseFile;
+                    Require((File.GetAttributes(file.FullName) & blocked) == 0,
+                        "Space saving needs regular, writable files on a local NTFS drive.");
+                    reader.parts.Add(File.OpenRead(file.FullName));
+                }
+                archive.Set.Check();
+                reader.Measure(archive, false);
+                token.ThrowIfCancellationRequested();
+                return reader.plan.Estimate;
+            }
+            finally { reader.Close(); }
+        }
+
+        void Measure(Archive original, bool requireSpace = true)
         {
             Phase("Checking archive and measuring space");
             long reserve=64*MiB + 65536L*(original.Data.Items.Count + parts.Count);
@@ -213,7 +242,7 @@ namespace Fragment
                 reclaimed+=byBatch[i];
             }
             plan.Estimate=checked(reserve+budget+pages*3);
-            Space(plan.Estimate);
+            if(requireSpace) Space(plan.Estimate);
         }
 
         void PrepareOutput()

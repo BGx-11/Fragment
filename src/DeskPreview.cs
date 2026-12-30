@@ -152,7 +152,14 @@ namespace Fragment
             string query = Search.Text.Trim();
             var list = rows.AsEnumerable();
             if (selectedOnly) list = list.Where(i => i.Chosen);
-            if (query.Length>0) list = list.Where(i=>i.Name.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0);
+            if (query.StartsWith("*.", StringComparison.Ordinal))
+            {
+                // Match suffixes literally, including multi-part extensions like .tar.gz.
+                var types = query.Split(';').Select(t => t.Trim()).Where(t => t.StartsWith("*.", StringComparison.Ordinal))
+                    .Select(t => t.Substring(1)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                list = list.Where(item => types.Any(type => item.Name.EndsWith(type, StringComparison.OrdinalIgnoreCase)));
+            }
+            else if (query.Length > 0) list = list.Where(i=>i.Name.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0);
             switch(sortMode)
             {
                 case 1: list = list.OrderBy(i=>i.FileName,StringComparer.OrdinalIgnoreCase); break;
@@ -187,6 +194,7 @@ namespace Fragment
             else if (title.IndexOf("password", StringComparison.OrdinalIgnoreCase)>=0) glyph = "\uE72E";
             else if (title == "Extraction paused") glyph = "\uE769";
             else if (title == "Continue extraction?") glyph = "\uE768";
+            else if (title == "Storage check") glyph = "\uEDA2";
             else if (title == "Free space as you extract?" || title.StartsWith("Couldn") || title.StartsWith("Missing"))
             { glyph="\uE7BA"; ink="#B13B19"; bg="#FFEBE4"; }
             else if (Busy) glyph = "\uE896";

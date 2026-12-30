@@ -20,8 +20,9 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Fragment")]
 [assembly: AssemblyDescription("Offline archive extractor")]
 [assembly: AssemblyProduct("Fragment")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyInformationalVersion("1.4.0-preview.1")]
 [assembly: AssemblyCompany("Devansh Agarwal (BGx)")]
 namespace Fragment
 {
@@ -118,6 +119,7 @@ namespace Fragment
 
             SetupPreview();
             SetupPasswords();
+            SetupHome();
             Click("Resume", () => OfferResume());
             Click("OpenBackup", () => Folder(recoveryFolder));
             RefreshJobs();
@@ -130,8 +132,8 @@ namespace Fragment
                 Btn("Maximize").Content = max ? "\uE923" : "\uE922";
                 Get<Grid>("Root").Margin = max ? new Thickness(SystemParameters.ResizeFrameVerticalBorderWidth + 4) : new Thickness(0);
             };
-            Click("Browse", Browse);
-            Click("Another", Browse);
+            Click("Browse", () => Browse());
+            Click("Another", () => Browse());
             Click("Change", () =>
             {
                 try
@@ -204,6 +206,13 @@ namespace Fragment
             {
                 bool accept = !Dialog && e.Data.GetDataPresent(DataFormats.FileDrop);
                 e.Effects = accept ? DragDropEffects.Copy : DragDropEffects.None;
+                if (accept && Get<Border>("Hover").Visibility != Visibility.Visible)
+                {
+                    var dropped = e.Data.GetData(DataFormats.FileDrop) as string[];
+                    Label("DropAction").Text = dropped != null && dropped.Length == 1 &&
+                        dropped[0].EndsWith(".fragment-resume", StringComparison.OrdinalIgnoreCase)
+                        ? "Release to review this checkpoint" : "Release to preview";
+                }
                 Show("Hover", accept);
                 e.Handled = true;
             };
@@ -233,20 +242,14 @@ namespace Fragment
             Window.Loaded += (s, e) =>
             {
                 Btn("Browse").Focus();
-                if (SystemParameters.ClientAreaAnimation)
-                {
-                    var slide = new TranslateTransform();
-                    Get<Canvas>("TopSheet").RenderTransform = slide;
-                    slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(18, 0, TimeSpan.FromMilliseconds(570)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-                }
+                AnimateLayers(68, 0, 580);
             };
             Window.SizeChanged += (s, e) =>
             {
                 bool compact = Window.ActualWidth < 825;
                 Get<StackPanel>("Intro").Margin = new Thickness(compact ? 30 : 50,0,0,6);
-                Label("DropTitle").FontSize = compact ? 32 : Window.ActualWidth > 1030 ? 46 : 39;
+                Label("DropTitle").FontSize = compact ? 31 : Window.ActualWidth > 1030 ? 49 : 41;
                 Label("DropCopy").FontSize = compact ? 15 : 16;
-                Show("Formats", Window.ActualWidth > 770);
                 Get<Border>("SearchBox").Width = compact ? 177 : 228;
             };
         }
@@ -269,7 +272,15 @@ namespace Fragment
                 return;
             }
 
-            if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && !Search.IsKeyboardFocusWithin)
+            if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.T || e.Key == Key.D || e.Key == Key.R))
+            {
+                e.Handled = true;
+                if (e.Key == Key.R) OpenJob();
+                else if (archive == null) Browse(e.Key == Key.T ? HomeAction.Test : HomeAction.Space);
+                else if (e.Key == Key.T) ProcessArchive(false);
+                else StorageDetails();
+            }
+            else if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && !Search.IsKeyboardFocusWithin)
             {
                 e.Handled = true;
                 PasteFiles();
@@ -304,17 +315,18 @@ namespace Fragment
             }
         }
 
-        void Browse()
+        void Browse(HomeAction action = HomeAction.Preview)
         {
             var picker = new OpenFileDialog
             {
-                Title = "Open an archive or any part",
+                Title = action == HomeAction.Test ? "Choose an archive to test" :
+                    action == HomeAction.Space ? "Choose an archive to check space" : "Open an archive or any part",
                 Multiselect = true,
                 CheckFileExists = true,
                 Filter = "All files (*.*)|*.*|Common archives|*.zip;*.7z;*.rar;*.tar;*.gz;*.xz;*.bz2;*.tgz;*.iso;*.zst;*.001;*.z01;*.r00"
             };
             if (picker.ShowDialog(Window) == true)
-                Open(picker.FileNames);
+                Open(picker.FileNames, null, action);
         }
 
         void Clear()
@@ -360,6 +372,7 @@ namespace Fragment
             secret = password;
             Get<CheckBox>("SaveSpace").IsChecked = false;
             var set = value.Set;
+            RememberArchive(set.First);
             var data = value.Data;
             Window.Title = "Fragment  ·  " + Path.GetFileName(set.First);
             Label("Title").Text = Path.GetFileName(set.First);
@@ -451,6 +464,8 @@ namespace Fragment
             ResetPasswordUi();
             DialogStyle(title);
             Btn("Passwords").IsEnabled = false;
+            Btn("Recent").IsEnabled = false;
+            Show("StoragePlan", false);
             Show("ForgetSecret", false);
             Btn("Help").IsEnabled = false;
             Get<Grid>("Body").IsEnabled = false;
@@ -480,6 +495,8 @@ namespace Fragment
             Get<CheckBox>("AllowRemoval").IsChecked = false;
             ResetPasswordUi();
             Btn("Passwords").IsEnabled = true;
+            Btn("Recent").IsEnabled = true;
+            Show("StoragePlan", false);
             Activity(false);
             Btn("Exit").IsEnabled = true;
             confirm = null;
@@ -549,7 +566,14 @@ namespace Fragment
 
         void Help()
         {
-            Popup("Formats & shortcuts", "ZIP, 7Z, RAR, TAR, GZ, XZ, BZ2, ISO, CAB and other formats supported by 7-Zip " + Engine.Version + ".\n\n" + "Open any part of a set like .7z.002, .zip.003, .part2.rar, .r00 or .z01. Keep the original names together in one folder.\n\n" + "Ctrl+O    Open an archive\nCtrl+V    Paste a file from File Explorer\nCtrl+F    Find files in the preview\nEsc         Cancel, clear search or close the archive\n\n" + "Free space mode works on one drive. Leave the partial folder and archive parts in place until the job finishes.");
+            Popup("Formats & shortcuts",
+                "Fragment 1.4 preview  ·  7-Zip " + Engine.Version + "\n" +
+                "ZIP, 7z, RAR, TAR, GZ, XZ, BZ2, ISO, CAB and more.\n\n" +
+                "Keep split downloads together with their original names. You can open any part, including .7z.002, .zip.003, .part2.rar, .r00 or .z01.\n\n" +
+                "Ctrl+O    Open an archive\nCtrl+V    Paste from File Explorer\n" +
+                "Ctrl+T    Test an archive\nCtrl+D    Check space\nCtrl+R    Resume a job\n" +
+                "Ctrl+F    Search names or types like *.jpg;*.png\nEsc         Cancel, clear search or close the archive\n\n" +
+                "Recent lists only this session’s files. Comparing modes never changes the archive. Extract & delete permanently removes data. Keep the checkpoint and all parts in place to resume.");
             Show("License", true);
         }
 
@@ -639,7 +663,7 @@ namespace Fragment
             }
         }
 
-        internal async void Open(string[] names, string pass = null)
+        internal async void Open(string[] names, string pass = null, HomeAction action = HomeAction.Preview)
         {
             if (names == null || names.Length == 0 || Busy)
                 return;
@@ -671,7 +695,13 @@ namespace Fragment
                     a.Dispose();
                     throw;
                 }
-            }, a => SetArchive(a, pass), p => Open(names, p));
+            }, a =>
+            {
+                SetArchive(a, pass);
+                if (quitting) return;
+                if (action == HomeAction.Test) ProcessArchive(false);
+                else if (action == HomeAction.Space) StorageDetails();
+            }, p => Open(names, p, action));
         }
 
         List<Recovery> pending = new List<Recovery>();
@@ -686,8 +716,10 @@ namespace Fragment
                 Btn("Resume").Content = "Resume (" + pending.Count + ")";
                 Show("Resume", pending.Count > 0);
             }
-            catch (IOException) { Show("Resume", false); }
-            catch (UnauthorizedAccessException) { Show("Resume", false); }
+            catch (IOException) { pending.Clear(); Show("Resume", false); }
+            catch (UnauthorizedAccessException) { pending.Clear(); Show("Resume", false); }
+            Label("ResumeHint").Text = pending.Count == 0 ? "Open a checkpoint" :
+                Display.Count(pending.Count, "paused job", "paused jobs");
         }
 
         internal void OfferResume(Recovery chosen = null)
@@ -791,6 +823,7 @@ namespace Fragment
 
         void Finished(string path, string backup)
         {
+            if (backup != null && active != null) ForgetArchive(active.Source);
             if (backup != null) Clear();
             else UpdatePath();
             Popup("Extraction complete", "Files saved to\n" + path + (backup == null ? "" :

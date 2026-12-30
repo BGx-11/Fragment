@@ -313,6 +313,10 @@
         <div class="guide-copy">
           <p class="eyebrow">How it works</p>
           <h2 id="guide-title">From parts to files.</h2>
+          <div class="versions" role="group" aria-label="Walkthrough version" hidden>
+            <button type="button" aria-pressed="true">Current · 1.3</button>
+            <button type="button" aria-pressed="false">Preview · 1.4</button>
+          </div>
           <div class="steps">
             <details name="tour" open>
               <summary>
@@ -347,6 +351,31 @@
               </p>
             </details>
           </div>
+          <div class="steps" hidden>
+            <details name="upcoming" open>
+              <summary><span>01</span>Start with a quick check
+                <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>
+              </summary>
+              <p>In the upcoming 1.4 release, you can test a download before extracting, check storage
+                or resume a paused job from the start screen. The public download is still version 1.3.</p>
+            </details>
+            <details name="upcoming">
+              <summary><span>02</span>Compare space estimates
+                <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>
+              </summary>
+              <p>Press <kbd>Ctrl</kbd> + <kbd>D</kbd> and choose <strong>Compare modes</strong> to see
+                which method fits. Small archives can take less room to extract normally. Checking leaves
+                the original untouched.</p>
+            </details>
+            <details name="upcoming">
+              <summary><span>03</span>Find files by type
+                <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>
+              </summary>
+              <p>Search for <code>*.jpg;*.png</code> and choose <strong>Only matches</strong> to select
+                just those images. Reopen any of the last five archives from <strong>Recent</strong>.
+                That list clears when you quit.</p>
+            </details>
+          </div>
         </div>
         <div class="stage">
           <button class="shot" aria-label="Enlarge screenshot of step 1" aria-haspopup="dialog">
@@ -363,6 +392,20 @@
               alt="One matching text file selected and the Extract selected button ready"
               loading="lazy"
             />
+            <svg class="icon" aria-hidden="true"><use href="#i-zoom" /></svg>
+          </button>
+        </div>
+        <div class="stage" hidden>
+          <button class="shot" aria-label="Enlarge the 1.4 home screen" aria-haspopup="dialog">
+            <img src="assets/preview-start.webp" alt="Preview with Test archive, Check space and Resume shortcuts" loading="lazy" />
+            <svg class="icon" aria-hidden="true"><use href="#i-zoom" /></svg>
+          </button>
+          <button class="shot" aria-label="Enlarge the 1.4 space comparison" aria-haspopup="dialog" hidden>
+            <img src="assets/preview-comparison.webp" alt="Storage check recommends normal extraction for a small archive" loading="lazy" />
+            <svg class="icon" aria-hidden="true"><use href="#i-zoom" /></svg>
+          </button>
+          <button class="shot" aria-label="Enlarge the 1.4 file selection" aria-haspopup="dialog" hidden>
+            <img src="assets/preview-selected.webp" alt="One matching text file selected with the Recent menu available" loading="lazy" />
             <svg class="icon" aria-hidden="true"><use href="#i-zoom" /></svg>
           </button>
         </div>

@@ -177,13 +177,39 @@ namespace Fragment
                 Wait(desk);
                 Wait(desk);
                 Shot(win, shots, "start");
-                click("Help");
+                var recent = (Button)win.FindName("Recent");
+                Assert(!recent.IsVisible && ((Button)win.FindName("QuickSpace")).IsVisible, "private start screen");
+                click("Formats");
+                Assert(label("Message") == "Formats & shortcuts", "formats opens help");
                 Shot(win, shots, "help");
                 click("Confirm");
                 win.Width = win.MinWidth;
                 win.Height = win.MinHeight;
                 Wait(desk);
                 Shot(win, shots, "small");
+                desk.Open(new[] { "single.zip" }, null, Desk.HomeAction.Test);
+                Wait(desk);
+                Assert(label("Message") == "Archive test passed", "quick test " + label("Detail"));
+                click("Confirm");
+                click("Home");
+                Assert(recent.IsVisible && recent.ContextMenu.Items.Count == 3, "session history");
+                ((MenuItem)recent.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Wait(desk);
+                Assert(label("Title") == "single.zip" && recent.ContextMenu.Items.Count == 3, "reopen recent without duplicate");
+                click("Home");
+                ((MenuItem)recent.ContextMenu.Items[2]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Assert(!recent.IsVisible && File.Exists("single.zip"), "clear session list only");
+                desk.Open(new[] { "single.zip" }, null, Desk.HomeAction.Space);
+                Wait(desk);
+                Assert(label("Message") == "Storage check" && !((StackPanel)win.FindName("SpaceComparison")).IsVisible, "quick storage summary");
+                click("Confirm");
+                Assert(label("Message") == "Storage check" && ((StackPanel)win.FindName("SpaceComparison")).IsVisible,
+                    "compare storage " + label("Detail"));
+                Assert(!((CheckBox)win.FindName("SaveSpace")).IsChecked.Value && File.Exists("single.zip") && !Recovery.Pending().Any(),
+                    "comparison never opts into deleting");
+                Shot(win, shots, "comparison");
+                click("Confirm");
+                click("Home");
                 win.Width = 852;
                 win.Height = 622;
                 var folder = Path.Combine(work, "Open two parts");
@@ -206,11 +232,22 @@ namespace Fragment
                 Assert(((ListBox)win.FindName("PartsList")).Items.Count == 3, "UI part count");
                 click("Confirm");
                 var filter = (TextBox)win.FindName("Search");
+                filter.Text = "*.TXT; *.jpg";
+                Wait(desk);
+                Assert(files.Items.Count == 1 && ((Item)files.Items[0]).FileName.EndsWith(".txt"), "filter by extension, ignore case");
+                filter.Text = "*.bin;*.txt";
+                Wait(desk);
+                Assert(files.Items.Count == 2 && label("Count").StartsWith("2 of 2"), "multiple file types keep selection");
                 filter.Text = "txt";
                 Wait(desk);
                 Assert(((ListBox)win.FindName("Entries")).Items.Count == 1, "filter");
                 click("Matches");
                 Assert(label("Count").StartsWith("1 of 2"), "only matches");
+                Shot(win, shots, "selected");
+                click("DriveStatus");
+                Assert(label("Message") == "Storage check" && label("Detail").StartsWith("1 file") &&
+                    (string)((Button)win.FindName("Confirm")).Content == "Done", "selection storage excludes destructive mode");
+                click("Confirm");
                 filter.Clear();
                 ((CheckBox)win.FindName("All")).RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
                 filter.Text = "txt";
@@ -287,7 +324,9 @@ namespace Fragment
                     try { interrupted.Extract(); } catch (OperationCanceledException) {}
                     desk.RefreshJobs();
                     Assert(((Button)win.FindName("Resume")).IsVisible, "resume control");
-                    click("Resume");
+                    Assert(label("ResumeHint").Contains("paused"), "home job count");
+                    click("Home");
+                    click("QuickResume");
                     Assert(label("Message")=="Continue extraction?", "resume confirmation");
                     click("Back");
                     File.Delete(interrupted.Job.Record);

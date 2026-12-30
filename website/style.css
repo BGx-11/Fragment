@@ -437,8 +437,28 @@ h3 {
 .guide-copy {
   min-width: 0;
 }
+.versions {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  margin-top: 26px;
+  background: #edede9;
+}
+.versions button {
+  padding: 8px 15px;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -.018em;
+}
+.versions button[aria-pressed='true'] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 4px #18181118;
+}
 .steps {
-  margin-top: 34px;
+  margin-top: 14px;
 }
 details {
   border-bottom: 1px solid var(--rule);

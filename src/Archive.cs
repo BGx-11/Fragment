@@ -305,13 +305,15 @@ namespace Fragment
             return target;
         }
 
+        internal const long ExtractionReserve = 16L * 1024 * 1024;
+
         internal static void Space(string directory, long needed)
         {
             string root = Path.GetPathRoot(Path.GetFullPath(directory));
             if (root.Length != 3)
                 return;
             var drive = new DriveInfo(root);
-            if (drive.IsReady && drive.AvailableFreeSpace - 16777216L < needed)
+            if (drive.IsReady && drive.AvailableFreeSpace - ExtractionReserve < needed)
                 throw new Problem("This location needs " + Display.Bytes(needed) + " plus 16 MB free. Choose a different drive.");
         }
 

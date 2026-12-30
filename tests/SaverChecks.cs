@@ -154,6 +154,10 @@ namespace Fragment
 
         static void RecoveryChecks()
         {
+            Assert(Desk.SpaceAdvice(40, 20, 5).Contains("Neither"), "neither estimate fits");
+            Assert(Desk.SpaceAdvice(40, 20, 25).Contains("less"), "only space saving fits");
+            Assert(Desk.SpaceAdvice(40, 20, 50).Contains("Both"), "both estimates fit");
+            Assert(Desk.SpaceAdvice(20, 40, 50).Contains("normal extraction"), "prefer normal for small archives");
             Directory.CreateDirectory(Recovery.Catalog);
             var stray = Path.Combine(Recovery.Catalog, "incomplete.job");
             File.WriteAllText(stray, "unfinished");
@@ -169,7 +173,17 @@ namespace Fragment
                 using(var stop = new CancellationTokenSource())
                 {
                     Console.WriteLine("Interrupting " + name + " (" + a.Data.Format + ", " + a.Data.Volumes + " parts)");
-                    var mode = new SpaceSaver(a,stop.Token,ignore,n=>{});
+                    var sources = Directory.GetFiles(dir).ToDictionary(path => path, File.ReadAllBytes);
+                    var estimate = LocalExtraction.Estimate(a, pass, none, ignore);
+                    Assert(estimate > 0 && !Recovery.Pending().Any() &&
+                        Directory.GetFileSystemEntries(dir).Length == sources.Count &&
+                        sources.All(p => File.ReadAllBytes(p.Key).SequenceEqual(p.Value)), "read-only estimate " + name);
+                    bool cancelled = false;
+                    try { LocalExtraction.Estimate(a, pass, new CancellationToken(true), ignore); }
+                    catch (OperationCanceledException) { cancelled = true; }
+                    Assert(cancelled && !Recovery.Pending().Any(), "cancel estimate " + name);
+                    var mode = new SpaceSaver(a,stop.Token,ignore,
+                        needed => Assert(needed == estimate, "same estimate as protected extraction " + name));
                     mode.OnCheckpoint = n=>stop.Cancel();
                     try { mode.Extract(pass); throw new Exception("Pause ignored"); }
                     catch(OperationCanceledException) {}

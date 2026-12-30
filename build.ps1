@@ -34,6 +34,7 @@ try {
   & .\build\Icon.exe
   if($LASTEXITCODE){throw 'Icon export failed'}
   $argsList+=@('/win32icon:build\Fragment.ico','/resource:build\Fragment.ico,Fragment.ico')
+  foreach($layer in 'base','middle','lid') { $argsList+="/resource:assets\$layer.png,$layer.png" }
   if($Test){$argsList+=@('/target:exe','/out:build\Checks.exe','/main:Fragment.Checks','tests\Checks.cs','tests\WindowChecks.cs','tests\SaverChecks.cs')}
   else{$argsList+=@('/target:winexe','/out:dist\Fragment.exe')}
   $argsList+=Get-ChildItem -LiteralPath 'src' -Filter '*.cs'|ForEach-Object FullName
