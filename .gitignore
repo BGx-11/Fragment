@@ -1,0 +1,14 @@
+/build/
+/dist/
+/.cache/
+*.user
+.vs/
+Fragment-data/
+*.fragment-resume
+Fragment partial */
+*.saved
+*.job
+*.log
+*.pfx
+.env
+.env.*
