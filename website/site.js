@@ -1,3 +1,31 @@
+const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+const stack = document.querySelector('.archive-stack')
+stack.disabled = false
+stack.addEventListener('click', () => {
+  const packed = stack.getAttribute('aria-pressed') === 'true'
+  stack.setAttribute('aria-pressed', String(!packed))
+})
+
+// Move the whole assembly as a single object. No animation loop runs at rest.
+let tiltFrame = 0
+function levelStack() {
+  cancelAnimationFrame(tiltFrame)
+  stack.style.removeProperty('--pitch')
+  stack.style.removeProperty('--yaw')
+}
+stack.addEventListener('pointermove', ({ pointerType, clientX, clientY }) => {
+  if (!motion.matches || pointerType !== 'mouse') return
+  cancelAnimationFrame(tiltFrame)
+  tiltFrame = requestAnimationFrame(() => {
+    const box = stack.getBoundingClientRect()
+    stack.style.setProperty('--pitch', (0.5 - (clientY - box.top) / box.height) * 11 + 'deg')
+    stack.style.setProperty('--yaw', ((clientX - box.left) / box.width - 0.5) * 14 + 'deg')
+  })
+})
+stack.addEventListener('pointerleave', levelStack)
+stack.addEventListener('pointercancel', levelStack)
+motion.addEventListener('change', levelStack)
+
 const menu = document.querySelector('.menu')
 const nav = document.querySelector('#navigation')
 const isOpen = () => menu.getAttribute('aria-expanded') === 'true'
@@ -74,23 +102,134 @@ const readings = [
   '3.61 GB',
 ]
 const range = document.querySelector('#progress')
+const meter = document.querySelector('.meter')
+const returned = document.querySelector('#returned')
+const play = document.querySelector('.play-test')
+const playLabel = play.querySelector('span')
+let playback = null
+let firstPlay = true
+let roll
 range.disabled = false
-function updateMeter() {
+play.hidden = false
+function updateMeter(animate = true) {
   const pct = range.valueAsNumber
   const reading = readings[pct / 10]
   document.querySelector('#percent').textContent = pct + '%'
-  document.querySelector('#returned').value = reading
-  document.querySelector('.bars').style.setProperty('--fill', pct + '%')
+  returned.value = reading
+  document.querySelector('.bars').style.setProperty('--fill', pct / 100)
   range.setAttribute('aria-valuetext', pct + '% extracted, ' + reading + ' reclaimed')
+  if (!animate) return
+  meter.classList.remove('running')
+  roll?.cancel()
+  if (motion.matches) {
+    roll = returned.animate(
+      [
+        { opacity: 0.75, transform: 'translateY(4px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      180,
+    )
+  }
 }
-range.addEventListener('input', updateMeter)
-updateMeter()
+updateMeter(false)
+
+// Playback steps through measured checkpoints only. Scrubbing takes control immediately.
+function pauseTest() {
+  clearInterval(playback)
+  playback = null
+  play.removeAttribute('data-playing')
+  playLabel.textContent = range.value === range.max ? 'Replay' : 'Play test'
+}
+play.addEventListener('click', () => {
+  if (playback !== null) return pauseTest()
+  if (firstPlay || range.value === range.max) range.value = range.min
+  firstPlay = false
+  play.setAttribute('data-playing', '')
+  playLabel.textContent = 'Pause'
+  updateMeter()
+  playback = setInterval(() => {
+    range.stepUp()
+    updateMeter()
+    if (range.value === range.max) pauseTest()
+  }, 700)
+})
+range.addEventListener('input', () => {
+  firstPlay = false
+  pauseTest()
+  updateMeter()
+})
+range.addEventListener('pointerdown', pauseTest)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseTest()
+})
+motion.addEventListener('change', pauseTest)
+if ('IntersectionObserver' in window) {
+  const visible = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && playback !== null) pauseTest()
+  })
+  visible.observe(meter)
+}
+
+// Start once on entry. All content stays visible if scripting or motion is off.
+function revealSections() {
+  if (!motion.matches || !('IntersectionObserver' in window)) return
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting, intersectionRatio } of entries) {
+        if (!isIntersecting) continue
+        if (target.matches('.stage')) {
+          if (intersectionRatio < 0.35) continue
+          target.classList.add('demonstrating')
+        }
+        observer.unobserve(target)
+        if (target === meter) {
+          if (!meter.contains(document.activeElement)) meter.classList.add('running')
+          continue
+        }
+        const items = target.matches('.formats') ? target.querySelectorAll('li') : [target]
+        items.forEach((item, index) => {
+          const distance = item.matches('.stage') ? 32 : 16
+          item.animate(
+            [
+              { opacity: 0.24, translate: '0 ' + distance + 'px' },
+              { opacity: 1, translate: '0 0' },
+            ],
+            {
+              duration: 540,
+              delay: index * 55,
+              easing: 'cubic-bezier(.18,.83,.23,1)',
+              fill: 'backwards',
+            },
+          )
+        })
+      }
+    },
+    { threshold: [0.08, 0.35] },
+  )
+  document
+    .querySelectorAll(
+      '.formats,.eyebrow,h2,.stage,.instructions,.meter,.questions details,.install .primary,#verify',
+    )
+    .forEach((element) => observer.observe(element))
+  motion.addEventListener(
+    'change',
+    () => {
+      observer.disconnect()
+      roll?.cancel()
+    },
+    { once: true },
+  )
+}
+revealSections()
 
 let reset
 const status = document.querySelector('#verify [role=status]')
 const copyButtons = document.querySelectorAll('.hash button')
 function resetCopy() {
-  copyButtons.forEach((button) => button.querySelector('use').setAttribute('href', '#i-copy'))
+  copyButtons.forEach((button) => {
+    button.removeAttribute('data-copied')
+    button.querySelector('use').setAttribute('href', '#i-copy')
+  })
   status.textContent = ''
 }
 copyButtons.forEach((button) => {
@@ -101,6 +240,7 @@ copyButtons.forEach((button) => {
     try {
       await navigator.clipboard.writeText(code.textContent)
       button.querySelector('use').setAttribute('href', '#i-check')
+      button.setAttribute('data-copied', '')
       status.textContent = 'Copied to clipboard.'
     } catch {
       const selection = window.getSelection()

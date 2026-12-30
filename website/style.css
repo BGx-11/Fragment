@@ -206,6 +206,9 @@ h1 {
   margin-left: -0.055em;
 }
 h1 span {
+  display: block;
+}
+h1 span:last-child {
   color: var(--orange);
 }
 .intro > p {
@@ -286,15 +289,36 @@ h1 span {
 .art {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   isolation: isolate;
 }
-.art img {
+.archive-stack {
   width: 106%;
-  max-width: none;
   margin-inline: -3%;
   position: relative;
-  animation: arrive 0.7s ease-out both;
+  border-radius: 20%;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.archive-stack svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+/* The three faces sit 124 units apart. Each sealed volume is 50 units tall. */
+.archive-stack[aria-pressed='true'] .lid {
+  transform: translateY(74px);
+}
+.archive-stack[aria-pressed='true'] .base {
+  transform: translateY(-74px);
+}
+.archive-stack[aria-pressed='true'] .zipper {
+  transform: translateX(-83px);
+}
+.archive-stack[aria-pressed='true'] .guides {
+  opacity: 0;
 }
 .art:before {
   content: '';
@@ -581,10 +605,31 @@ aside p {
   justify-content: space-between;
   gap: 8px;
 }
-.meter-top span,
+.meter-top > span,
 .meter label strong {
   font: 14px var(--mono);
   color: #d2d3cf;
+}
+.play-test {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 550;
+  min-height: 44px;
+  margin: -10px 0;
+}
+.play-test:hover {
+  color: #ffab83;
+}
+.play-test:not([data-playing]) path:last-child,
+.play-test[data-playing] path:first-child {
+  display: none;
+}
+.play-test .icon {
+  fill: currentColor;
+  stroke-width: 2.2;
 }
 .meter output {
   display: block;
@@ -601,8 +646,16 @@ aside p {
 .bars {
   height: 44px;
   margin: 26px 0;
-  background: linear-gradient(to right, #ff692f var(--fill, 50%), #4a4c48 var(--fill, 50%));
+  background: #4a4c48;
   mask-image: repeating-linear-gradient(to right, black 0 1.5%, transparent 1.5% 2%);
+}
+.bars::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #ff692f;
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0.5));
 }
 .meter input {
   accent-color: #ff692f;
@@ -625,10 +678,6 @@ aside p {
 }
 .resume p {
   max-width: 70ch;
-}
-.no-js-note {
-  display: block;
-  margin-top: 10px;
 }
 .questions {
   align-items: start;
@@ -883,7 +932,7 @@ footer > a {
   .registration:before {
     transform: translate(min(66vw, 320px), -5vw) scale(0.65);
   }
-  .art img {
+  .archive-stack {
     width: 98%;
     margin: 0;
   }
@@ -962,8 +1011,14 @@ footer > a {
   .meter label {
     font-size: 15px;
   }
-  .meter-top span {
+  .meter-top > span {
     font-size: 12px;
+  }
+  .meter output {
+    font-size: clamp(36px, 12.5vw, 50px);
+  }
+  .meter input:focus-visible {
+    outline-offset: 0;
   }
   footer {
     font-size: 13px;
@@ -984,6 +1039,307 @@ footer > a {
     font-size: 11px;
   }
 }
+/* The first frame and the packed state use the same geometry. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.18, 0.83, 0.23, 1);
+    --lift: cubic-bezier(0.17, 0.91, 0.26, 1.1);
+  }
+
+  @keyframes headline {
+    from {
+      clip-path: inset(0 0 101%);
+      translate: 0 0.35em;
+    }
+    to {
+      clip-path: inset(-15%);
+      translate: 0 0;
+    }
+  }
+  h1 span {
+    animation: headline 0.67s var(--settle) backwards;
+  }
+  h1 span + span {
+    animation-delay: 0.105s;
+  }
+  .intro > p,
+  .actions,
+  .meta {
+    animation: arrive 0.56s var(--settle) backwards;
+  }
+  .intro > p {
+    animation-delay: 0.16s;
+  }
+  .actions {
+    animation-delay: 0.22s;
+  }
+  .meta {
+    animation-delay: 0.28s;
+  }
+
+  .archive-stack svg {
+    transform: perspective(1100px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+    transition: transform 0.42s ease-out;
+  }
+  .archive-stack .lid,
+  .archive-stack .base {
+    transition: transform 0.8s var(--lift) 0.23s;
+  }
+  .archive-stack .zipper {
+    transition: transform 0.48s var(--settle);
+  }
+  .archive-stack .guides {
+    transition: opacity 0.32s ease 0.45s;
+  }
+  .archive-stack[aria-pressed='true'] :is(.lid, .base) {
+    transition: transform 0.48s cubic-bezier(0.52, 0.02, 0.28, 1);
+  }
+  .archive-stack[aria-pressed='true'] .zipper {
+    transition: transform 0.43s var(--settle) 0.28s;
+  }
+  .archive-stack[aria-pressed='true'] .guides {
+    transition-delay: 0s;
+  }
+  @starting-style {
+    .archive-stack[aria-pressed='false'] .lid {
+      transform: translateY(74px);
+    }
+    .archive-stack[aria-pressed='false'] .base {
+      transform: translateY(-74px);
+    }
+    .archive-stack[aria-pressed='false'] .zipper {
+      transform: translateX(-83px);
+    }
+    .archive-stack[aria-pressed='false'] .guides {
+      opacity: 0;
+    }
+  }
+  .art:before {
+    animation: dots-in 1.05s var(--settle) backwards;
+  }
+  .registration {
+    animation: marks-in 1s var(--lift) 0.22s backwards;
+  }
+  .guides {
+    animation: thread 1.4s ease-out;
+  }
+  .archive-stack[aria-pressed='false'] .glint {
+    animation: glint 1s 0.18s ease-in-out backwards;
+  }
+  @keyframes dots-in {
+    from {
+      opacity: 0;
+      scale: 0.78;
+    }
+  }
+  @keyframes marks-in {
+    from {
+      opacity: 0;
+      translate: 0 25px;
+    }
+  }
+  @keyframes glint {
+    from {
+      translate: 0;
+    }
+    to {
+      translate: 830px;
+    }
+  }
+  @keyframes thread {
+    from {
+      stroke-dashoffset: 54;
+    }
+  }
+
+  /* Native details remain operable when size interpolation is unavailable. */
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.32s var(--settle),
+        content-visibility 0.32s allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+  .shot {
+    animation: open-file 0.5s var(--settle);
+  }
+  /* Coordinates follow the controls in the three real app captures. */
+  .demonstrating .shot:before,
+  .demonstrating .shot:not(:first-child):after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 7px;
+    border: 2px solid #fa5c1c;
+    animation: point-out 1.6s 0.55s both;
+    box-shadow: 0 0 0 4px #ff62161f;
+  }
+  .demonstrating .shot:first-child:before {
+    content: 'split.7z.002';
+    left: 73%;
+    top: 49%;
+    padding: 0.55em 0.85em;
+    background: var(--ink);
+    color: white;
+    font: 550 clamp(10px, 0.93vw, 14px) var(--mono);
+    border: 0;
+    box-shadow: 0 4px 10px #0002;
+    animation: drop-file 1.8s 0.35s both;
+  }
+  .demonstrating .shot:nth-child(2):before {
+    inset: 12.5% 18.4% 81% 72.3%;
+  }
+  .demonstrating .shot:nth-child(2):after {
+    inset: 79% 18.8% 13.7% 67.6%;
+    animation-delay: 1.85s;
+  }
+  .demonstrating .shot:nth-child(3):before {
+    inset: 23% 5% 70.5% 55%;
+  }
+  .demonstrating .shot:nth-child(3):after {
+    inset: 79% 4.5% 13.7% 76.8%;
+    animation-delay: 1.85s;
+  }
+  @keyframes drop-file {
+    0% {
+      opacity: 0;
+      transform: translate(-140%, -260%) rotate(-9deg) scale(0.9);
+    }
+    30%,
+    50% {
+      opacity: 1;
+      transform: translate(-65%, -170%) rotate(-4deg);
+    }
+    76% {
+      opacity: 1;
+      transform: translate(-50%, -65%) scale(0.96);
+    }
+    93%,
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -14%) scale(0.56);
+    }
+  }
+  @keyframes point-out {
+    0% {
+      opacity: 0;
+      scale: 1.13;
+    }
+    20%,
+    75% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+  @keyframes open-file {
+    from {
+      opacity: 0.35;
+      transform: translateY(14px) scale(0.965);
+    }
+  }
+  dialog[open] {
+    animation: open-file 0.28s var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: fade 0.22s linear;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .bars:before {
+    transition: transform 0.32s var(--settle);
+  }
+  .meter.running .bars:before {
+    animation: fill-bars 0.95s var(--settle) both;
+  }
+  @keyframes fill-bars {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .hash button[data-copied] .icon {
+    animation: confirm 0.35s var(--lift);
+    color: #b03a0d;
+  }
+  @keyframes confirm {
+    from {
+      scale: 0.4;
+      rotate: -25deg;
+    }
+  }
+
+  @media (max-width: 760px) {
+    nav {
+      animation: arrive 0.28s var(--settle);
+    }
+    nav a {
+      animation: arrive 0.32s var(--settle) backwards;
+    }
+    nav a:nth-child(2) {
+      animation-delay: 55ms;
+    }
+    nav a:nth-child(3) {
+      animation-delay: 110ms;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .archive-stack:hover[aria-pressed='false'] .zipper {
+      transform: translateX(-14px);
+    }
+    .wordmark img,
+    .formats li .icon,
+    .github .icon:last-child,
+    .primary .icon {
+      transition: transform 0.4s var(--lift);
+    }
+    .wordmark:hover img {
+      transform: translateY(-2px) rotate(-9deg);
+    }
+    .github:hover .icon:last-child {
+      transform: translate(2px, -2px);
+    }
+    .primary:hover .icon {
+      transform: perspective(40px) rotateY(-23deg);
+    }
+    .formats li:hover .icon {
+      transform: translateY(-4px) rotate(-8deg);
+    }
+    nav a {
+      position: relative;
+    }
+    nav a:after {
+      content: '';
+      position: absolute;
+      inset: auto 0 6px;
+      height: 2px;
+      background: var(--orange);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.28s var(--settle);
+    }
+    nav a:hover:after,
+    nav a:focus-visible:after {
+      transform: scaleX(1);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
