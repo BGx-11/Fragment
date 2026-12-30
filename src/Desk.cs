@@ -22,7 +22,7 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Fragment")]
 [assembly: AssemblyVersion("1.4.0.0")]
 [assembly: AssemblyFileVersion("1.4.0.0")]
-[assembly: AssemblyInformationalVersion("1.4.0-preview.1")]
+[assembly: AssemblyInformationalVersion("1.4.0")]
 [assembly: AssemblyCompany("Devansh Agarwal (BGx)")]
 namespace Fragment
 {
@@ -567,7 +567,7 @@ namespace Fragment
         void Help()
         {
             Popup("Formats & shortcuts",
-                "Fragment 1.4 preview  ·  7-Zip " + Engine.Version + "\n" +
+                "Fragment 1.4.0  ·  7-Zip " + Engine.Version + "\n" +
                 "ZIP, 7z, RAR, TAR, GZ, XZ, BZ2, ISO, CAB and more.\n\n" +
                 "Keep split downloads together with their original names. You can open any part, including .7z.002, .zip.003, .part2.rar, .r00 or .z01.\n\n" +
                 "Ctrl+O    Open an archive\nCtrl+V    Paste from File Explorer\n" +

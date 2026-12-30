@@ -437,28 +437,8 @@ h3 {
 .guide-copy {
   min-width: 0;
 }
-.versions {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 12px;
-  margin-top: 26px;
-  background: #edede9;
-}
-.versions button {
-  padding: 8px 15px;
-  border-radius: 9px;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 550;
-  letter-spacing: -.018em;
-}
-.versions button[aria-pressed='true'] {
-  background: white;
-  color: var(--ink);
-  box-shadow: 0 1px 4px #18181118;
-}
 .steps {
-  margin-top: 14px;
+  margin-top: 26px;
 }
 details {
   border-bottom: 1px solid var(--rule);
@@ -530,23 +510,25 @@ details[open] p {
   box-shadow:
     0 20px 44px -14px #3b34283d,
     0 0 0 1px #201e1915;
-  overflow: hidden;
   animation: arrive 0.35s ease-out;
 }
+.shot img { border-radius: inherit; }
 .shot:hover {
   transform: scale(1.012);
 }
 .shot .icon,
 dialog button {
   position: absolute;
-  bottom: 12px;
-  right: 12px;
   padding: 10px;
   background: var(--ink);
   color: white;
   border-radius: 50%;
   width: 40px;
   height: 40px;
+}
+.shot .icon {
+  bottom: -18px;
+  right: -18px;
 }
 dialog {
   margin: auto;
@@ -1008,8 +990,8 @@ footer > a {
     width: 32px;
     height: 32px;
     padding: 7px;
-    bottom: 5px;
-    right: 5px;
+    bottom: -14px;
+    right: -14px;
   }
   .steps details p {
     padding-left: 0;
@@ -1204,7 +1186,7 @@ footer > a {
     box-shadow: 0 0 0 4px #ff62161f;
   }
   .demonstrating .shot:first-child:before {
-    content: 'split.7z.002';
+    content: 'assets.7z.002';
     left: 73%;
     top: 49%;
     padding: 0.55em 0.85em;
@@ -1216,17 +1198,17 @@ footer > a {
     animation: drop-file 1.8s 0.35s both;
   }
   .demonstrating .shot:nth-child(2):before {
-    inset: 12.5% 18.4% 81% 72.3%;
+    inset: 46.3% 26% 45.5% 26%;
   }
   .demonstrating .shot:nth-child(2):after {
-    inset: 79% 18.8% 13.7% 67.6%;
+    inset: 54.5% 26% 38% 26%;
     animation-delay: 1.85s;
   }
   .demonstrating .shot:nth-child(3):before {
-    inset: 23% 5% 70.5% 55%;
+    inset: 23.7% 4.3% 68.9% 60.4%;
   }
   .demonstrating .shot:nth-child(3):after {
-    inset: 79% 4.5% 13.7% 76.8%;
+    inset: 78.8% 4.2% 14.1% 79.4%;
     animation-delay: 1.85s;
   }
   @keyframes drop-file {

@@ -1,16 +1,14 @@
 # Fragment
 
-This branch contains the **1.4 desktop preview**. The public Windows download below is the 1.3 release.
-
 Open a split download from any part. Preview the files, check the set and extract just what you need. Fragment runs offline on 64-bit Windows.
 
-**[Download Fragment for Windows x64](https://github.com/BGx-11/Fragment/releases/latest/download/Fragment-Windows-x64.zip)** · [Release notes and SHA-256](https://github.com/BGx-11/Fragment/releases/latest)
+**[Download Fragment 1.4.0 for Windows x64](https://github.com/BGx-11/Fragment/releases/download/v1.4.0/Fragment-Windows-x64.zip)** · [Release notes and SHA-256](https://github.com/BGx-11/Fragment/releases/tag/v1.4.0) · [Website](https://fragment.iambgx.in/)
 
 Unzip the download into a writable folder and run `Fragment.exe`. You need .NET Framework 4.8. The executable is unsigned. You can compare the output of `Get-FileHash .\Fragment-Windows-x64.zip` with the checksum in the release.
 
-![Fragment with an archive drop area, file picker and destination selector](https://raw.githubusercontent.com/BGx-11/Fragment/main/docs/fragment.png)
+![Fragment home with shortcuts to test an archive, check available space and resume an extraction](https://raw.githubusercontent.com/BGx-11/Fragment/v1.4.0/docs/fragment.png)
 
-## In the 1.4 preview
+## What’s new in 1.4
 
 - **Test archive** (Ctrl+T) checks an entire set from the home screen or preview without extracting it.
 - **Check space** (Ctrl+D) compares your selection with the space available at the destination. Click the free-space indicator to check a different selection.

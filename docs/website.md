@@ -4,7 +4,7 @@ Publish the contents of `website/` as a static site. The entry point is `index.h
 
 For a local preview, run `py -3 -m http.server 4370 --bind 127.0.0.1 --directory website` from the repository root and visit http://127.0.0.1:4370/.
 
-The walkthrough opens on the public 1.3 release. Visit http://127.0.0.1:4370/?preview=1.4#how to open the 1.4 preview directly. Both views link to the same public download. When 1.4 ships, promote its screenshots to the default tour and remove the preview switch and query parameter.
+The walkthrough at `/#how` uses the released app. The 1.4 screenshots show a split 7z archive containing Fragment’s PNG layers, SVG icon, font and README. Keep the window at 960 × 600 for all three screenshots and export at 1.5×. After replacing images, check that the highlights in `website/style.css` still line up with the controls.
 
 Use `fragment.iambgx.in` as the production domain with `website/` as the publish directory. The canonical link, social metadata, app description and sitemap all point to `https://fragment.iambgx.in/`. The social preview uses the screenshot from the public release tag.
 
