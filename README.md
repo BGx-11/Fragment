@@ -2,13 +2,21 @@
 
 Open a split download from any part. Preview the files, check the set and extract just what you need. Fragment runs offline on 64-bit Windows.
 
-**[Download Fragment 1.4.0 for Windows x64](https://github.com/BGx-11/Fragment/releases/download/v1.4.0/Fragment-Windows-x64.zip)** · [Release notes and SHA-256](https://github.com/BGx-11/Fragment/releases/tag/v1.4.0) · [Website](https://fragment.iambgx.in/)
+**[Download Fragment 1.5.0 for Windows x64](https://github.com/BGx-11/Fragment/releases/download/v1.5.0/Fragment-Windows-x64.zip)** · [Release notes and SHA-256](https://github.com/BGx-11/Fragment/releases/tag/v1.5.0) · [Website](https://fragment.iambgx.in/)
 
 Unzip the download into a writable folder and run `Fragment.exe`. You need .NET Framework 4.8. The executable is unsigned. You can compare the output of `Get-FileHash .\Fragment-Windows-x64.zip` with the checksum in the release.
 
-![Fragment home with shortcuts to test an archive, check available space and resume an extraction](https://raw.githubusercontent.com/BGx-11/Fragment/v1.4.0/docs/fragment.png)
+![Fragment 1.5 browsing a split archive with the file type sidebar](https://raw.githubusercontent.com/BGx-11/Fragment/v1.5.0/docs/fragment.png)
 
-## What’s new in 1.4
+## What’s new in 1.5
+
+- Drop an archive on **Preview files**, **Test archive** or **Check space**. None of these actions starts extraction. Dropping a checkpoint always opens the resume review.
+- Use the sidebar to browse by file type or folder. Folder counts include files directly inside each folder. Search narrows the view further. **Show all** clears filters without changing your selection.
+- The orange strip counts selected files outside the current view. Choose **Only matches** to keep just the visible results, or **Selected** to review the full selection. Extraction is disabled when every selected file is hidden.
+- **Undo** and **Redo** reverse the last selection change, including a bulk change. Use **Ctrl+Z** and **Ctrl+Y** outside the search field. Opening another archive clears this history.
+- Check or uncheck a file, then **Shift-click** another to apply that choice across the range. Outside search, **Ctrl+A** selects visible files and **Ctrl+Shift+A** clears them. Both shortcuts leave hidden files alone.
+
+## Quick actions
 
 - **Test archive** (Ctrl+T) checks an entire set from the home screen or preview without extracting it.
 - **Check space** (Ctrl+D) compares your selection with the space available at the destination. Click the free-space indicator to check a different selection.

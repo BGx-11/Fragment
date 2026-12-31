@@ -20,9 +20,9 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Fragment")]
 [assembly: AssemblyDescription("Offline archive extractor")]
 [assembly: AssemblyProduct("Fragment")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
-[assembly: AssemblyInformationalVersion("1.4.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyInformationalVersion("1.5.0")]
 [assembly: AssemblyCompany("Devansh Agarwal (BGx)")]
 namespace Fragment
 {
@@ -118,6 +118,7 @@ namespace Fragment
             }
 
             SetupPreview();
+            SetupGroups();
             SetupPasswords();
             SetupHome();
             Click("Resume", () => OfferResume());
@@ -184,6 +185,8 @@ namespace Fragment
             });
             Click("Matches", () =>
             {
+                if (shownChosen == visible.Count && selected == visible.Count) return;
+                RememberSelection(null);
                 var chosen = new HashSet<Item>(visible);
                 bulk = true;
                 foreach (var row in rows)
@@ -191,38 +194,31 @@ namespace Fragment
                 bulk = false;
                 Summary();
             });
-            Search.TextChanged += (s, e) => Filter();
-            Get<CheckBox>("All").Click += (s, e) =>
-            {
-                bool choose = shownChosen != visible.Count;
-                bulk = true;
-                foreach (var row in visible)
-                    row.Chosen = choose;
-                bulk = false;
-                Summary();
-                if (selectedOnly) Filter();
-            };
+            Search.TextChanged += (s, e) => { if (!syncingGroups) Filter(); };
+            Get<CheckBox>("All").Click += (s, e) => SelectVisible(shownChosen != visible.Count);
             Window.PreviewDragOver += (s, e) =>
             {
                 bool accept = !Dialog && e.Data.GetDataPresent(DataFormats.FileDrop);
                 e.Effects = accept ? DragDropEffects.Copy : DragDropEffects.None;
-                if (accept && Get<Border>("Hover").Visibility != Visibility.Visible)
+                if (accept)
                 {
-                    var dropped = e.Data.GetData(DataFormats.FileDrop) as string[];
-                    Label("DropAction").Text = dropped != null && dropped.Length == 1 &&
-                        dropped[0].EndsWith(".fragment-resume", StringComparison.OrdinalIgnoreCase)
-                        ? "Release to review this checkpoint" : "Release to preview";
+                    var sheet = Get<Border>("Hover");
+                    if (sheet.Visibility != Visibility.Visible)
+                        BeginDrop(e.Data.GetData(DataFormats.FileDrop) as string[]);
+                    HighlightDrop(DropTarget(e.GetPosition(sheet)));
                 }
-                Show("Hover", accept);
+                else Show("Hover", false);
                 e.Handled = true;
             };
             Window.DragLeave += (s, e) => Show("Hover", false);
             Window.PreviewDrop += (s, e) =>
             {
+                var sheet = Get<Border>("Hover");
+                var action = sheet.IsVisible ? DropTarget(e.GetPosition(sheet)) : HomeAction.Preview;
                 Show("Hover", false);
                 e.Handled = true;
                 if (!Dialog && e.Data.GetDataPresent(DataFormats.FileDrop))
-                    Open((string[])e.Data.GetData(DataFormats.FileDrop));
+                    Open((string[])e.Data.GetData(DataFormats.FileDrop), null, action);
             };
             Window.PreviewKeyDown += Keys;
             Window.Closing += (s, e) =>
@@ -272,6 +268,7 @@ namespace Fragment
                 return;
             }
 
+            if (SelectionKey(e.Key)) { e.Handled = true; return; }
             if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.T || e.Key == Key.D || e.Key == Key.R))
             {
                 e.Handled = true;
@@ -306,7 +303,7 @@ namespace Fragment
                 e.Handled = true;
                 if (Search.Text.Length > 0)
                     Search.Clear();
-                else if (selectedOnly) { selectedOnly = false; Filter(); }
+                else if (selectedOnly || group != null) ResetView(false);
                 else
                 {
                     Clear();
@@ -336,6 +333,14 @@ namespace Fragment
             rows.Clear();
             visible = rows;
             selectedOnly = false;
+            group = null;
+            rangeStart = null;
+            lastChange = null;
+            lastSelection = null;
+            ShowUndo();
+            syncingGroups = true;
+            Get<ListBox>("Groups").ItemsSource = null;
+            syncingGroups = false;
             sortMode = 0;
             Get<ListBox>("Entries").ItemsSource = null;
             if (archive != null)
@@ -390,6 +395,7 @@ namespace Fragment
                 rows = data.Items.ToList();
             foreach (var row in rows)
                 row.PropertyChanged += Selected;
+            BuildGroups();
             Show("Start", false);
             Show("Preview", true);
             UpdatePath();
@@ -409,6 +415,7 @@ namespace Fragment
                 bytes += item.Length * step;
             if (!bulk)
             {
+                RememberSelection(item);
                 shownChosen += step;
                 if (selectedOnly) Window.Dispatcher.BeginInvoke(new Action(Filter));
                 else UpdateCount();
@@ -436,6 +443,7 @@ namespace Fragment
         {
             if (archive == null)
                 return;
+            rangeStart = null;
             SetFilter();
         }
 
@@ -448,13 +456,26 @@ namespace Fragment
             saver.IsEnabled = supported && all && destination == null;
             if (!saver.IsEnabled)
                 saver.IsChecked = false;
-            Label("SpaceHint").Text = !all ? "Select every file to use this mode" : destination != null ? "Reset the destination to use this mode" : "Same drive  ·  Resumable";
+            Label("SpaceHint").Text = !all ? "Requires every file" : destination != null ? "Reset the folder to enable" :
+                saver.IsChecked == true ? "Deletes original after confirmation" : "Original kept";
+            Label("SpaceHint").Foreground = (System.Windows.Media.Brush)Window.FindResource(saver.IsChecked == true ? "Caution" : "Muted");
+            Btn("SpaceCheck").IsEnabled = selected > 0;
             var check = Get<CheckBox>("All");
             check.IsEnabled = visible.Count > 0;
             check.IsChecked = shownChosen == 0 ? false : shownChosen == visible.Count ? (bool? )true : null;
-            check.Content = selectedOnly ? "Selected" : Search.Text.Trim().Length == 0 ? "Select all" : "Matches (" + visible.Count.ToString("N0") + ")";
-            Btn("Extract").IsEnabled = selected > 0;
-            Btn("Extract").Content = saver.IsChecked == true ? "Check space" : all ? "Extract all" : "Extract selected";
+            check.Content = HasFilter || selectedOnly ? "Select visible" : "Select all";
+            int hidden = Math.Max(0, selected - shownChosen);
+            Show("FilterBar", HasFilter || selectedOnly);
+            Label("FilterCount").Text = Display.Count(visible.Count, "file shown", "files shown") +
+                (hidden > 0 ? "   ·   " + hidden.ToString("N0") + " selected outside this view" : "");
+            Label("FilterCount").ToolTip = Label("FilterCount").Text;
+            Show("Matches", HasFilter && !selectedOnly && visible.Count > 0);
+            Btn("Matches").IsEnabled = hidden > 0 || shownChosen != visible.Count;
+            Btn("Extract").IsEnabled = selected > 0 && shownChosen > 0;
+            Btn("Extract").ToolTip = hidden > 0 ? "Includes " + Display.Count(hidden, "selected file", "selected files") + " outside this view. Choose Show all to review." : null;
+            Show("SpaceCheck", saver.IsChecked != true);
+            Btn("Extract").Content = saver.IsChecked == true ? "Check space" :
+                hidden > 0 ? "Extract " + Display.Count(selected, "file", "files") : all ? "Extract all" : "Extract selected";
             Label("Count").Text = selected.ToString("N0") + " of " + rows.Count.ToString("N0") + " selected" + (unknown == 0 && selected > 0 ? "   ·   " + Display.Bytes(bytes) : "");
         }
 
@@ -567,12 +588,14 @@ namespace Fragment
         void Help()
         {
             Popup("Formats & shortcuts",
-                "Fragment 1.4.0  ·  7-Zip " + Engine.Version + "\n" +
+                "Fragment 1.5.0  ·  7-Zip " + Engine.Version + "\n" +
                 "ZIP, 7z, RAR, TAR, GZ, XZ, BZ2, ISO, CAB and more.\n\n" +
                 "Keep split downloads together with their original names. You can open any part, including .7z.002, .zip.003, .part2.rar, .r00 or .z01.\n\n" +
                 "Ctrl+O    Open an archive\nCtrl+V    Paste from File Explorer\n" +
                 "Ctrl+T    Test an archive\nCtrl+D    Check space\nCtrl+R    Resume a job\n" +
-                "Ctrl+F    Search names or types like *.jpg;*.png\nEsc         Cancel, clear search or close the archive\n\n" +
+                "Ctrl+F    Search names or types like *.jpg;*.png\nCtrl+Z / Ctrl+Y    Undo or redo a file selection\nEsc         Cancel, clear filters or close the archive\n\n" +
+                "Shift-click    Apply the last check or uncheck to a range\nCtrl+A / Ctrl+Shift+A    Select or clear visible files\n\n" +
+                "Only matches selects just the files shown. Use Selected to review everything you checked.\n\n" +
                 "Recent lists only this session’s files. Comparing modes never changes the archive. Extract & delete permanently removes data. Keep the checkpoint and all parts in place to resume.");
             Show("License", true);
         }

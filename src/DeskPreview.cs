@@ -69,8 +69,7 @@ namespace Fragment
             Click("PasteFile", PasteFiles);
             Click("ShowSelected", () =>
             {
-                selectedOnly = !selectedOnly;
-                Filter();
+                ResetView(!selectedOnly);
             });
             var menu = Btn("Sort").ContextMenu;
             foreach (MenuItem option in menu.Items)
@@ -151,6 +150,7 @@ namespace Fragment
         {
             string query = Search.Text.Trim();
             var list = rows.AsEnumerable();
+            if (group != null) list = list.Where(group.Includes);
             if (selectedOnly) list = list.Where(i => i.Chosen);
             if (query.StartsWith("*.", StringComparison.Ordinal))
             {
@@ -176,10 +176,9 @@ namespace Fragment
             shownChosen = visible.Count(x=>x.Chosen);
             Show("Hint",Search.Text.Length==0);
             Show("Clear",Search.Text.Length!=0);
-            Show("Matches",query.Length>0 && visible.Count>0 && !selectedOnly);
             Show("Empty",visible.Count==0);
             Label("Empty").Text = rows.Count==0 ? "This archive is empty." : selectedOnly && selected==0 ?
-                "No files selected. Click Selected to show all files." : "No matching files";
+                "No files selected. Choose Show all to start again." : "No matches. Try a different filter or choose Show all.";
             UpdateCount();
         }
 

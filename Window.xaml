@@ -1,7 +1,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
- Title="Fragment" Width="918" Height="658" MinWidth="714" MinHeight="568" WindowStartupLocation="CenterScreen"
+ Title="Fragment" Width="1000" Height="696" MinWidth="714" MinHeight="568" WindowStartupLocation="CenterScreen"
  FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="#242322" Background="#F6F5F2" AllowDrop="True"
  UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <shell:WindowChrome.WindowChrome>
@@ -10,6 +10,8 @@
  <Window.Resources>
   <BooleanToVisibilityConverter x:Key="BoolVisible"/>
   <SolidColorBrush x:Key="Muted" Color="#696766"/>
+  <SolidColorBrush x:Key="Caution" Color="#A63708"/>
+  <SolidColorBrush x:Key="DropFill" Color="#FFF2E6"/>
   <SolidColorBrush x:Key="Line" Color="#E5E3DE"/>
   <SolidColorBrush x:Key="Ink" Color="#242322"/>
   <SolidColorBrush x:Key="Orange" Color="#F35C22"/>
@@ -254,12 +256,11 @@
           <Path Data="M10,5 A5,5 0 1 1 0,5 A5,5 0 1 1 10,5 M9,9 L13,13" Stroke="{StaticResource Muted}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="0,0,9,0"/>
           <Button x:Name="Clear" DockPanel.Dock="Right" Style="{StaticResource Cap}" Width="24" Height="28" Visibility="Collapsed" Content="&#xE711;" AutomationProperties.Name="Clear search"/>
           <Grid>
-           <TextBlock x:Name="Hint" Text="Find files" Style="{StaticResource Small}" VerticalAlignment="Center" IsHitTestVisible="False" Margin="2,0,0,0"/>
+           <TextBlock x:Name="Hint" Text="Find files   Ctrl+F" Style="{StaticResource Small}" VerticalAlignment="Center" IsHitTestVisible="False" Margin="2,0,0,0"/>
            <TextBox x:Name="Search" VerticalContentAlignment="Center" Height="32" Background="Transparent" BorderThickness="0" FontSize="13" AutomationProperties.Name="Find files" ToolTip="Search a name or folder, or filter by type with *.jpg;*.png (Ctrl+F)"/>
           </Grid>
          </DockPanel>
         </Border>
-        <Button x:Name="Matches" Style="{StaticResource Lite}" Foreground="#B63908" DockPanel.Dock="Right" Visibility="Collapsed" Content="Only matches" Margin="0,0,6,0" ToolTip="Select just the files shown and clear other selections"/>
         <Button x:Name="ShowSelected" DockPanel.Dock="Right" Style="{StaticResource Lite}" Content="Selected" Margin="0,0,6,0" ToolTip="Show just the selected files"/>
         <Button x:Name="Sort" Style="{StaticResource Lite}" Content="Sort  ▾" DockPanel.Dock="Right" ToolTip="Sort files">
          <Button.ContextMenu>
@@ -272,10 +273,56 @@
           </ContextMenu>
          </Button.ContextMenu>
         </Button>
-        <CheckBox x:Name="All" Content="Select all" VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="SemiBold" FontSize="13"/>
+        <Button x:Name="UndoSelection" Style="{StaticResource Lite}" Visibility="Collapsed" DockPanel.Dock="Right" Content="Undo"/>
+        <CheckBox x:Name="All" Content="Select all" VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="SemiBold" FontSize="13"
+         ToolTip="Ctrl+A selects visible files. Ctrl+Shift+A clears them. Shift-click a file to extend the last change."/>
        </DockPanel>
       </Border>
-      <Grid Grid.Row="2">
+      <DockPanel Grid.Row="2">
+       <Border x:Name="FilterBar" DockPanel.Dock="Top" Visibility="Collapsed" BorderThickness="0,0,0,1" BorderBrush="#F0DBCA" Background="#FFF5EB" Padding="22,3,10,3">
+        <DockPanel>
+         <Button x:Name="ClearView" Style="{StaticResource Lite}" DockPanel.Dock="Right" Content="Show all" ToolTip="Clear filters and keep the selection"/>
+         <Button x:Name="Matches" Style="{StaticResource Lite}" Foreground="{StaticResource Caution}" DockPanel.Dock="Right" Content="Only matches" ToolTip="Select just the files shown and clear other selections"/>
+         <TextBlock x:Name="FilterCount" VerticalAlignment="Center" Foreground="#753511" FontSize="13" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+       </Border>
+       <Border x:Name="GroupsPanel" DockPanel.Dock="Left" Width="184" Background="#FAF9F7" BorderThickness="0,0,1,0" BorderBrush="{StaticResource Line}">
+        <ListBox x:Name="Groups" AutomationProperties.Name="Browse by file type or folder" Background="Transparent" BorderThickness="0" Padding="7,8,5,8"
+           HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+           VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+         <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+           <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+           <Setter Property="Template">
+            <Setter.Value>
+             <ControlTemplate TargetType="ListBoxItem">
+              <StackPanel>
+               <TextBlock x:Name="Caption" Text="{Binding Caption}" Margin="11,13,5,6" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+               <Border x:Name="GroupRow" CornerRadius="7" Background="Transparent" Margin="0,1" Padding="10,7" Cursor="Hand">
+                <DockPanel>
+                 <TextBlock Text="{Binding Count}" DockPanel.Dock="Right" FontSize="12" Foreground="{StaticResource Muted}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                 <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                 <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </DockPanel>
+               </Border>
+              </StackPanel>
+              <ControlTemplate.Triggers>
+               <DataTrigger Binding="{Binding Caption}" Value="{x:Null}"><Setter TargetName="Caption" Property="Visibility" Value="Collapsed"/></DataTrigger>
+               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="GroupRow" Property="Background" Value="#EEEDE8"/></Trigger>
+               <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="GroupRow" Property="Background" Value="#FFE5D2"/>
+                <Setter Property="Foreground" Value="#953006"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+               </Trigger>
+              </ControlTemplate.Triggers>
+             </ControlTemplate>
+            </Setter.Value>
+           </Setter>
+          </Style>
+         </ListBox.ItemContainerStyle>
+        </ListBox>
+       </Border>
+       <Grid>
        <ListBox x:Name="Entries" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling"
         ScrollViewer.CanContentScroll="True" HorizontalContentAlignment="Stretch" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Archive contents">
         <ListBox.ItemContainerStyle>
@@ -297,7 +344,7 @@
         </ListBox.ItemContainerStyle>
         <ListBox.ItemTemplate>
          <DataTemplate>
-          <CheckBox Height="56" IsChecked="{Binding Chosen,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Name}">
+          <CheckBox Height="49" IsChecked="{Binding Chosen,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Name}">
            <DockPanel>
             <TextBlock Text="{Binding Size}" Style="{StaticResource Small}" DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center"/>
             <Border Width="32" Height="34" CornerRadius="7" Margin="2,0,12,0" Background="{Binding Tint}">
@@ -314,12 +361,14 @@
          </DataTemplate>
         </ListBox.ItemTemplate>
        </ListBox>
-       <TextBlock x:Name="Empty" Text="No matching files" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Grid>
-      <Border x:Name="SaverRow" Grid.Row="3" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="22,11" Background="#FFFAF5">
+       <TextBlock x:Name="Empty" Margin="16" TextWrapping="Wrap" TextAlignment="Center" Text="No matching files" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Grid>
+      </DockPanel>
+      <Border x:Name="SaverRow" Grid.Row="3" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="22,5,12,5" Background="#FFFCF8">
        <DockPanel>
+        <Button x:Name="SpaceCheck" DockPanel.Dock="Right" Style="{StaticResource Lite}" Foreground="{StaticResource Caution}" Content="Check space" ToolTip="Compare disk space without starting extraction (Ctrl+D)"/>
         <CheckBox x:Name="SaveSpace" FontWeight="SemiBold" FontSize="13" Content="Free space while extracting" ToolTip="Reclaims archive space as sections are verified. Requires all files and the original folder."/>
-        <TextBlock x:Name="SpaceHint" Style="{StaticResource Small}" Margin="12,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Same drive  ·  Resumable"/>
+        <TextBlock x:Name="SpaceHint" Style="{StaticResource Small}" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
        </DockPanel>
       </Border>
       <Border Grid.Row="4" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="22,14">
@@ -347,8 +396,34 @@
      <TextBlock x:Name="Destination" Text="New folder beside the archive" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
     </StackPanel>
    </DockPanel>
-   <Border x:Name="Hover" BorderBrush="{StaticResource Orange}" BorderThickness="2" Background="#EBFFF6F0" CornerRadius="18" Visibility="Collapsed" IsHitTestVisible="False">
-    <TextBlock x:Name="DropAction" Text="Release to open" Style="{StaticResource Heading}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+   <Border x:Name="Hover" Background="#FCF6F5F2" CornerRadius="18" Visibility="Collapsed" IsHitTestVisible="False">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Border x:Name="DropPreview" Background="White" CornerRadius="16" BorderThickness="2" BorderBrush="{StaticResource Line}" Padding="20">
+      <StackPanel VerticalAlignment="Center">
+       <Image Source="{Binding Source, ElementName=Logo}" Height="56" Width="56" Margin="0,0,0,16"/>
+       <TextBlock x:Name="DropAction" Style="{StaticResource Heading}" HorizontalAlignment="Center"/>
+       <TextBlock x:Name="DragFile" TextAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}" FontSize="15" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+     <Grid Grid.Row="1" x:Name="OtherDrops" Height="145">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border x:Name="DropTest" Margin="0,12,6,0" CornerRadius="14" BorderThickness="2" BorderBrush="{StaticResource Line}" Background="White">
+       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Path HorizontalAlignment="Center" Style="{StaticResource ToolGlyph}" Margin="0,0,0,8" Data="M12,2L21,6V12Q21,18 12,23Q3,18 3,12V6Z M8,12L11,15L16,9"/>
+        <TextBlock HorizontalAlignment="Center" Text="Test archive" FontWeight="SemiBold" FontSize="17"/>
+        <TextBlock HorizontalAlignment="Center" Text="Check every part for errors" Style="{StaticResource Small}" Margin="0,4,0,0"/>
+       </StackPanel>
+      </Border>
+      <Border x:Name="DropSpace" Grid.Column="1" Margin="6,12,0,0" CornerRadius="14" BorderThickness="2" BorderBrush="{StaticResource Line}" Background="White">
+       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Path HorizontalAlignment="Center" Style="{StaticResource ToolGlyph}" Margin="0,0,0,8" Data="M2,12L6,4H18L22,12V19H2Z M2,12H22 M16,15.5H18"/>
+        <TextBlock HorizontalAlignment="Center" Text="Check space" FontWeight="SemiBold" FontSize="17"/>
+        <TextBlock HorizontalAlignment="Center" Text="See what fits before extracting" Style="{StaticResource Small}" Margin="0,4,0,0"/>
+       </StackPanel>
+      </Border>
+     </Grid>
+    </Grid>
    </Border>
   </Grid>
   <Border x:Name="Veil" Grid.Row="1" Visibility="Collapsed" Background="#550F100F" KeyboardNavigation.TabNavigation="Cycle">

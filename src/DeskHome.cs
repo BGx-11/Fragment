@@ -15,6 +15,40 @@ namespace Fragment
     internal sealed partial class Desk
     {
         internal enum HomeAction { Preview, Test, Space }
+        bool droppingCheckpoint;
+
+        internal void BeginDrop(string[] paths)
+        {
+            droppingCheckpoint = paths != null && paths.Length == 1 &&
+                paths[0].EndsWith(".fragment-resume", StringComparison.OrdinalIgnoreCase);
+            Label("DropAction").Text = droppingCheckpoint ? "Review checkpoint" : "Preview files";
+            Label("DragFile").Text = paths == null || paths.Length == 0 ? "Drop your archive here" :
+                paths.Length == 1 ? Path.GetFileName(paths[0]) : Display.Count(paths.Length, "file", "files");
+            Show("OtherDrops", !droppingCheckpoint);
+            Show("Hover", true);
+            Get<Border>("Hover").UpdateLayout();
+        }
+
+        internal HomeAction DropTarget(Point point)
+        {
+            var sheet = Get<Border>("Hover");
+            if (droppingCheckpoint || point.Y < 0 || point.Y >= sheet.ActualHeight ||
+                point.X < 0 || point.X >= sheet.ActualWidth) return HomeAction.Preview;
+            var lower = Get<Grid>("OtherDrops");
+            if (point.Y < lower.TranslatePoint(new Point(), sheet).Y) return HomeAction.Preview;
+            return point.X < sheet.ActualWidth / 2 ? HomeAction.Test : HomeAction.Space;
+        }
+
+        internal void HighlightDrop(HomeAction action)
+        {
+            foreach (var name in new[] { "Preview", "Test", "Space" })
+            {
+                var border = Get<Border>("Drop" + name);
+                bool over = name == action.ToString();
+                border.BorderBrush = (Brush)Window.FindResource(over ? "Orange" : "Line");
+                border.Background = over ? (Brush)Window.FindResource("DropFill") : Brushes.White;
+            }
+        }
 
         // Keep paths only for the current session. No passwords, previews or history on disk.
         readonly List<string> recents = new List<string>();

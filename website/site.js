@@ -1,10 +1,43 @@
 const motion = matchMedia('(prefers-reduced-motion: no-preference)')
 const stack = document.querySelector('.archive-stack')
 stack.disabled = false
-stack.addEventListener('click', () => {
-  const packed = stack.getAttribute('aria-pressed') === 'true'
-  stack.setAttribute('aria-pressed', String(!packed))
+const dragNote = stack.querySelector('.drag-note')
+dragNote.hidden = false
+let drag
+let suppressClick = false
+function setPacked(packed) {
+  stack.setAttribute('aria-pressed', String(packed))
+  dragNote.querySelector('span').textContent = packed ? 'Drag to unzip' : 'Drag to zip'
+}
+stack.addEventListener('click', event => {
+  if (event.detail && suppressClick) return
+  setPacked(stack.getAttribute('aria-pressed') !== 'true')
 })
+stack.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return
+  suppressClick = false
+  drag = { x: event.clientX, packed: stack.getAttribute('aria-pressed') === 'true', id: event.pointerId }
+  stack.setPointerCapture(event.pointerId)
+})
+stack.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return
+  const dx = event.clientX - drag.x
+  if (Math.abs(dx) < 6 && !suppressClick) return
+  suppressClick = true
+  levelStack()
+  drag.fraction = Math.min(1, Math.max(0, Number(drag.packed) - dx / (stack.offsetWidth * 0.21)))
+  if (!motion.matches) return
+  stack.classList.add('dragging')
+  stack.style.setProperty('--pack', drag.fraction)
+})
+function endDrag(event) {
+  if (drag?.id !== event.pointerId) return
+  if (event.type === 'pointerup' && suppressClick) setPacked(drag.fraction >= 0.5)
+  stack.classList.remove('dragging')
+  stack.style.removeProperty('--pack')
+  drag = null
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stack.addEventListener(type, endDrag)
 
 // Move the whole assembly as a single object. No animation loop runs at rest.
 let tiltFrame = 0
@@ -14,7 +47,7 @@ function levelStack() {
   stack.style.removeProperty('--yaw')
 }
 stack.addEventListener('pointermove', ({ pointerType, clientX, clientY }) => {
-  if (!motion.matches || pointerType !== 'mouse') return
+  if (drag || !motion.matches || pointerType !== 'mouse') return
   cancelAnimationFrame(tiltFrame)
   tiltFrame = requestAnimationFrame(() => {
     const box = stack.getBoundingClientRect()
@@ -60,32 +93,78 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 window.addEventListener('hashchange', () => openQuestion(location.hash))
 openQuestion(location.hash)
 
-const steps = document.querySelectorAll('.steps details')
-const shots = document.querySelectorAll('.stage .shot')
-steps.forEach((step, index) => {
-  step.addEventListener('toggle', () => {
-    if (!step.open) return
-    steps.forEach((other) => {
-      if (other !== step) other.open = false
-    })
-    shots.forEach((shot, i) => {
-      shot.hidden = i !== index
-    })
+const steps = [...document.querySelectorAll('.steps details')]
+const shots = [...document.querySelectorAll('.stage .shot')]
+const viewer = document.querySelector('#viewer')
+const zoom = viewer.querySelector('img')
+const controls = document.querySelectorAll('.tour-controls')
+let slide = 0
+
+function selectStep(index) {
+  slide = (index + steps.length) % steps.length
+  steps.forEach((step, i) => {
+    step.open = i === slide
+    shots[i].hidden = i !== slide
   })
-})
-const dialog = document.querySelector('dialog')
-const zoom = dialog.querySelector('img')
-shots.forEach((shot) => {
-  shot.addEventListener('click', () => {
-    const photo = shot.querySelector('img')
+  const title = steps[slide].querySelector('summary').textContent.trim().replace(/^\d+\s*/, '')
+  controls.forEach(bar => {
+    bar.querySelector('.count').textContent = (slide + 1) + ' / ' + steps.length + '  ·  ' + title
+  })
+  if (viewer.open) {
+    const photo = shots[slide].querySelector('img')
     zoom.alt = photo.alt
     zoom.src = photo.src
-    dialog.showModal()
+  }
+}
+controls.forEach(bar => {
+  bar.hidden = false
+  bar.querySelectorAll('[data-step]').forEach(button => {
+    button.addEventListener('click', () => selectStep(slide + Number(button.dataset.step)))
   })
 })
-dialog.addEventListener('click', (event) => {
-  if (event.target === dialog) dialog.close()
+steps.forEach((step, index) => {
+  step.querySelector('summary').addEventListener('click', event => {
+    event.preventDefault()
+    selectStep(index)
+  })
 })
+shots.forEach((shot, i) => {
+  shot.addEventListener('click', () => {
+    viewer.showModal()
+    selectStep(i)
+  })
+})
+selectStep(0)
+viewer.addEventListener('close', () => shots[slide].focus({preventScroll: true}))
+viewer.querySelector('.dismiss').addEventListener('click', () => viewer.close())
+for (const panel of document.querySelectorAll('dialog')) {
+  panel.addEventListener('click', event => {
+    if (event.target !== panel) return
+    const box = panel.getBoundingClientRect()
+    if (event.clientX < box.left || event.clientY < box.top || event.clientX > box.right || event.clientY > box.bottom) panel.close()
+  })
+}
+for (const area of [document.querySelector('#how'), viewer]) {
+  area.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+    event.preventDefault()
+    selectStep(slide + (event.key === 'ArrowRight' ? 1 : -1))
+    if (event.target.closest('summary')) steps[slide].querySelector('summary').focus()
+    if (event.target.closest('.shot')) shots[slide].focus()
+  })
+  let touch
+  area.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 ? e.touches[0] : null
+  }, { passive: true })
+  area.addEventListener('touchend', e => {
+    if (!touch) return
+    const dx = e.changedTouches[0].clientX - touch.clientX
+    const dy = e.changedTouches[0].clientY - touch.clientY
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 2) selectStep(slide + (dx < 0 ? 1 : -1))
+    touch = null
+  })
+  area.addEventListener('touchcancel', () => { touch = null })
+}
 
 // Measurements from Checks.exe --zip64, in the same display units as the app.
 // The final archive deletion is separate from the progressive checkpoints.
@@ -116,7 +195,8 @@ function updateMeter(animate = true) {
   const reading = readings[pct / 10]
   document.querySelector('#percent').textContent = pct + '%'
   returned.value = reading
-  document.querySelector('.bars').style.setProperty('--fill', pct / 100)
+  document.querySelector('.reclaim').style.setProperty('--fill', pct / 100)
+  document.querySelector('#reclaimed').textContent = reading + ' returned'
   range.setAttribute('aria-valuetext', pct + '% extracted, ' + reading + ' reclaimed')
   if (!animate) return
   meter.classList.remove('running')
@@ -223,7 +303,7 @@ function revealSections() {
 revealSections()
 
 let reset
-const status = document.querySelector('#verify [role=status]')
+const status = document.querySelector('.manual [role=status]')
 const copyButtons = document.querySelectorAll('.hash button')
 function resetCopy() {
   copyButtons.forEach((button) => {

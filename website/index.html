@@ -21,18 +21,19 @@
     />
     <meta
       property="og:image"
-      content="https://raw.githubusercontent.com/BGx-11/Fragment/v1.4.0/docs/fragment.png"
+      content="https://raw.githubusercontent.com/BGx-11/Fragment/v1.5.0/docs/fragment.png"
     />
     <meta property="og:image:width" content="1440" />
     <meta property="og:image:height" content="900" />
     <meta
       property="og:image:alt"
-      content="Fragment for Windows with archive testing, storage checks and resume shortcuts"
+      content="Fragment 1.5 with three PNG files selected from a split 7z archive"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/fragment.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/archivo-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <script src="checks.js" defer></script>
     <script src="site.js" defer></script>
     <script type="application/ld+json">
       {
@@ -42,11 +43,11 @@
         "url": "https://fragment.iambgx.in/",
         "operatingSystem": "Windows x64",
         "applicationCategory": "UtilitiesApplication",
-        "softwareVersion": "1.4.0",
+        "softwareVersion": "1.5.0",
         "softwareRequirements": ".NET Framework 4.8",
         "description": "An offline Windows archive extractor for split downloads and limited disk space.",
-        "downloadUrl": "https://github.com/BGx-11/Fragment/releases/download/v1.4.0/Fragment-Windows-x64.zip",
-        "releaseNotes": "https://github.com/BGx-11/Fragment/releases/tag/v1.4.0",
+        "downloadUrl": "https://github.com/BGx-11/Fragment/releases/download/v1.5.0/Fragment-Windows-x64.zip",
+        "releaseNotes": "https://github.com/BGx-11/Fragment/releases/tag/v1.5.0",
         "author": { "@type": "Person", "name": "Devansh Agarwal", "url": "https://www.iambgx.in/" },
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }
@@ -96,6 +97,8 @@
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" /></symbol>
       <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 9v5m0 3v.1" /></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" stroke-width="2.5" fill="currentColor"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Z M2 12l10 5 10-5 M2 17l10 5 10-5"/></symbol>
       <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></symbol>
       <symbol id="i-win" viewBox="0 0 24 24">
         <path
@@ -127,6 +130,7 @@
         <a href="#how">How it works</a>
         <a href="#space">Space saving</a>
         <a href="#faq">FAQ</a>
+        <a href="#download" class="nav-download">Download</a>
       </nav>
       <a class="github" href="https://github.com/BGx-11/Fragment"
         ><svg class="icon" aria-hidden="true"><use href="#i-git" /></svg> GitHub
@@ -142,27 +146,26 @@
         <div class="intro">
           <h1 id="headline"><span>Unpack more.</span> <span>Use less space.</span></h1>
           <p>
-            Fragment is a free, offline archive extractor for Windows. Open split downloads from any part
-            and free up disk space as you extract.
+            Open split ZIP, 7z and RAR downloads from any part. Check what fits before you extract, right on your Windows PC.
           </p>
           <div class="actions">
             <a
               class="primary"
-              href="https://github.com/BGx-11/Fragment/releases/download/v1.4.0/Fragment-Windows-x64.zip"
+              href="https://github.com/BGx-11/Fragment/releases/download/v1.5.0/Fragment-Windows-x64.zip"
               ><svg class="icon" aria-hidden="true"><use href="#i-win" /></svg>Download for Windows</a
             >
-            <a class="tour-link" href="#how"
-              >Quick tour <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg
-            ></a>
+            <a class="tour-link" href="#how">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg></span>Quick tour
+            </a>
           </div>
           <div class="meta">
-            <a href="https://github.com/BGx-11/Fragment/releases/tag/v1.4.0">v1.4.0</a
-            ><span>Windows x64</span><span>1.32 MiB</span><a href="#verify">Verify download</a>
+            <a href="https://github.com/BGx-11/Fragment/releases/tag/v1.5.0">v1.5.0</a
+            ><span>Free</span><span>Windows x64</span><span>1.32 MiB</span><a href="#verify">Verify download</a>
           </div>
         </div>
         <div class="art">
           <span class="registration" aria-hidden="true"></span>
-          <button class="archive-stack" type="button" disabled aria-label="Pack the archive layers" aria-pressed="false">
+          <button class="archive-stack" type="button" disabled aria-label="Pack the archive layers" aria-describedby="stack-help" aria-pressed="false">
             <!-- Keep the three volumes and the zipper separate for the open and packed states. -->
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 630" width="660" height="630" fill="none" aria-hidden="true" focusable="false">
               <defs>
@@ -281,11 +284,16 @@
                 </g>
               </g>
             </svg>
+            <span class="drag-note" hidden aria-hidden="true">
+              <span>Drag to zip</span>
+              <svg viewBox="0 0 110 50" fill="none"><path d="M110 2H51L3 46"/><circle cx="4" cy="45" r="3"/></svg>
+            </span>
           </button>
+          <span id="stack-help" class="sr-only">Click or drag sideways to zip and unzip this illustration.</span>
         </div>
       </section>
       <div class="wrap formats">
-        <span>Supported formats</span>
+        <a href="#formats">Supported formats <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <ul>
           <li>
             <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>ZIP
@@ -306,10 +314,35 @@
             <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>XZ
           </li>
         </ul>
-        <a href="#formats"
-          >More formats <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
-        ></a>
+        <button class="parts-link" hidden aria-haspopup="dialog" aria-controls="parts">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Check split files
+        </button>
       </div>
+
+      <dialog id="parts" aria-labelledby="parts-title">
+        <div class="parts-heading">
+          <p class="eyebrow">Split archives</p>
+          <button type="button" class="circle dismiss" aria-label="Close part checker">
+            <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <h2 id="parts-title">Got all the parts?</h2>
+        <p id="part-tip">Choose every file from one download. Fragment looks for gaps in the filenames. Nothing leaves this browser.</p>
+        <input hidden id="part-files" type="file" multiple />
+        <button class="dropzone" data-input="part-files" aria-describedby="part-tip">
+          <span class="part-art" aria-hidden="true">
+            <span>.001</span><span>.002</span><span>.003</span>
+          </span>
+          <strong>Choose files or drop them here</strong>
+          <span>Split ZIP, 7z and RAR</span>
+        </button>
+        <div class="sample">
+          <button class="sample-button" type="button">Try an example</button>
+          <button class="reset" hidden>Clear</button>
+        </div>
+        <div class="result" role="status" aria-live="polite" aria-atomic="true"></div>
+        <p class="limit">A filename check can’t confirm the last part or detect corruption. Use <strong>Test archive</strong> in the app to check the contents.</p>
+      </dialog>
 
       <section class="wrap guide block" id="how" aria-labelledby="guide-title">
         <div class="guide-copy">
@@ -317,52 +350,32 @@
           <h2 id="guide-title">From parts to files.</h2>
           <div class="steps">
             <details name="tour" open>
-              <summary>
-                <span>01</span>Open any part
-                <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>
-              </summary>
-              <p>
-                Keep the parts in one folder and drop any one into Fragment, even <code>.7z.002</code>.
-                To check a download before you unpack it, choose <strong>Test archive</strong> on the
-                home screen.
-              </p>
+              <summary><span>1</span> Open any part</summary>
+              <p>Keep the parts together. Drag any one, even <code>.7z.002</code>, onto <strong>Preview files</strong>. Drop it on <strong>Test archive</strong> to check the whole set.</p>
             </details>
             <details name="tour">
-              <summary>
-                <span>02</span>Compare disk space
-                <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>
-              </summary>
-              <p>
-                Press <kbd>Ctrl</kbd> + <kbd>D</kbd> and choose <strong>Compare modes</strong> for a
-                supported archive. The check leaves your files untouched. For this small download,
-                normal extraction needs less space and keeps the original.
-              </p>
+              <summary><span>2</span> Compare disk space</summary>
+              <p>Press <kbd>Ctrl</kbd> + <kbd>D</kbd> and choose <strong>Compare modes</strong> to see what fits. Checking leaves the files untouched.</p>
             </details>
             <details name="tour">
-              <summary>
-                <span>03</span>Pick what to unpack
-                <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>
-              </summary>
-              <p>
-                Search for <code>*.png;*.svg</code> and choose <strong>Only matches</strong> to select
-                both image types. Choose <strong>Extract selected</strong> to save those files in a new
-                folder. Normal extraction keeps the archive.
-              </p>
+              <summary><span>3</span> Pick what to unpack</summary>
+              <p>Pick <code>.png</code> in the sidebar, then choose <strong>Only matches</strong>. Check the count and click <strong>Extract selected</strong> to unpack just those images.</p>
             </details>
           </div>
         </div>
+        <div class="gallery">
         <div class="stage">
-          <button class="shot" aria-label="Enlarge the Fragment home screen" aria-haspopup="dialog">
+          <button class="shot" aria-label="Enlarge the archive drop targets" aria-haspopup="dialog">
             <img
-              src="assets/home-1.4.webp"
-              alt="Fragment home with Test archive, Check space and Resume shortcuts"
+              src="assets/drop-1.5.webp"
+              alt="A second 7z part over Preview files, with Test archive and Check space below"
               width="1440" height="900" loading="lazy"
             />
             <svg class="icon" aria-hidden="true"><use href="#i-zoom" /></svg>
           </button>
           <button class="shot" aria-label="Enlarge the storage comparison" aria-haspopup="dialog" hidden>
             <img
-              src="assets/storage-1.4.webp"
+              src="assets/storage-1.5.webp"
               alt="Storage check compares both modes and recommends normal extraction for this archive"
               width="1440" height="900" loading="lazy"
             />
@@ -370,45 +383,51 @@
           </button>
           <button class="shot" aria-label="Enlarge the file selection" aria-haspopup="dialog" hidden>
             <img
-              src="assets/selection-1.4.webp"
-              alt="Four PNG and SVG files selected from a three-part 7z archive"
+              src="assets/selection-1.5.webp"
+              alt="The PNG filter is active and three of six files are selected for extraction"
               width="1440" height="900" loading="lazy"
             />
             <svg class="icon" aria-hidden="true"><use href="#i-zoom" /></svg>
           </button>
         </div>
+          <div class="tour-controls" hidden>
+            <button type="button" class="circle" data-step="-1" aria-label="Previous screenshot">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </button>
+            <span class="count" aria-live="polite" aria-atomic="true"></span>
+            <button type="button" class="circle" data-step="1" aria-label="Next screenshot">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </button>
+          </div>
+        </div>
       </section>
-      <dialog aria-label="Fragment screenshot">
-        <form method="dialog">
-          <button aria-label="Close screenshot">
-            <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+      <dialog id="viewer" aria-label="Fragment screenshot">
+        <button class="circle dismiss" aria-label="Close screenshot">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+        <img src="assets/drop-1.5.webp" alt="Fragment archive drop targets" loading="lazy" />
+        <div class="tour-controls" hidden>
+          <button type="button" class="circle" data-step="-1" aria-label="Previous screenshot">
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
           </button>
-        </form>
-        <img src="assets/start.webp" alt="" loading="lazy" />
+          <span class="count" aria-live="polite" aria-atomic="true"></span>
+          <button type="button" class="circle" data-step="1" aria-label="Next screenshot">
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+        </div>
       </dialog>
 
       <section class="dark" id="space" aria-labelledby="saving-title">
         <div class="wrap block">
-          <p class="eyebrow">Free space while extracting</p>
-          <h2 id="saving-title">Make room as you go.</h2>
           <div class="space-grid">
             <div class="instructions">
-              <p>
-                When the download fits but the unpacked files won’t, Fragment can reuse space on the same
-                drive. It writes and checks each section, then releases the archive blocks it no longer
-                needs.
-              </p>
-              <p>
-                On a fixed NTFS drive, keep all files selected and the default destination. Turn on
-                <strong>Free space while extracting</strong> and choose <strong>Check space</strong> for
-                an estimate. The check alone leaves the archive untouched.
-              </p>
+              <p class="eyebrow">Space saving</p>
+              <h2 id="saving-title">Make room<br /> as you go.</h2>
+              <p>Normal extraction keeps the download. If space is tight, Fragment can verify each section as it extracts, then release the archive blocks it no longer needs.</p>
+              <p>On a fixed NTFS drive, select all files and keep the default folder. Choose <strong>Free space while extracting</strong> and check the estimate before you decide.</p>
               <aside>
                 <svg class="icon" aria-hidden="true"><use href="#i-warn" /></svg>
-                <p>
-                  <strong>Extract &amp; delete is permanent.</strong> There’s no full backup. Only use it
-                  for downloads you can replace. For anything else, leave space saving off.
-                </p>
+                <p><strong>Extract &amp; delete is permanent.</strong> There’s no full backup. Only use it for downloads you can replace.</p>
               </aside>
             </div>
             <div class="meter">
@@ -423,8 +442,13 @@
                 </button>
               </div>
               <output id="returned" for="progress" aria-live="off">2.01 GB</output>
-              <p>of archive space reclaimed</p>
-              <div class="bars" aria-hidden="true"></div>
+              <p>reclaimed during extraction</p>
+              <div class="comparison">
+                <div>Normal extraction <span>0 MB returned</span></div>
+                <div class="bars" aria-hidden="true"></div>
+                <div>Space saving <span id="reclaimed">2.01 GB returned</span></div>
+                <div class="bars reclaim" aria-hidden="true"></div>
+              </div>
               <label for="progress">Extraction progress <strong id="percent">50%</strong></label>
               <input
                 type="range"
@@ -437,8 +461,7 @@
                 aria-describedby="results"
               />
               <p id="results">
-                Follow a real extraction through its last checkpoint at 90%. Space reclaimed depends
-                on compression. The extra verification takes time.
+                Recorded through the last checkpoint at 90%. Orange shows space returned. Results depend on compression. Verification takes extra time.
               </p>
             </div>
           </div>
@@ -551,6 +574,9 @@
               paste a file from Explorer, and <kbd>Ctrl</kbd> + <kbd>F</kbd> to search the preview.
               Use <kbd>Ctrl</kbd> + <kbd>T</kbd> to test an archive, <kbd>Ctrl</kbd> + <kbd>D</kbd>
               to check space and <kbd>Ctrl</kbd> + <kbd>R</kbd> to resume a job.
+              <br /><br />In the file list, Shift-click to select a range. <kbd>Ctrl</kbd> + <kbd>A</kbd>
+              selects visible files. Add <kbd>Shift</kbd> to clear them. Use <kbd>Ctrl</kbd> + <kbd>Z</kbd>
+              to undo the last selection change and <kbd>Ctrl</kbd> + <kbd>Y</kbd> to redo it.<br /><br />
               <kbd>Esc</kbd> cancels the current action or clears the search. <kbd>F1</kbd> opens
               help.<br /><br /><strong>Recent</strong> keeps the last five archives in memory until
               you clear the list or quit Fragment. You can also drag a file onto <code>Fragment.exe</code> or run
@@ -567,40 +593,48 @@
       <section class="install" id="download" aria-labelledby="install-title">
         <div class="wrap block">
           <div>
-            <p class="eyebrow">Windows x64 · v1.4.0</p>
+            <p class="eyebrow">Windows x64 · v1.5.0</p>
             <h2 id="install-title">Get Fragment.</h2>
             <p>
-              Unzip the download into a writable folder and run <code>Fragment.exe</code>. Requires .NET
-              Framework 4.8. No installation needed.
+              Free and portable for Windows x64. Unzip into a writable folder and run <code>Fragment.exe</code>. Requires .NET Framework 4.8.
             </p>
             <a
               class="primary"
-              href="https://github.com/BGx-11/Fragment/releases/download/v1.4.0/Fragment-Windows-x64.zip"
+              href="https://github.com/BGx-11/Fragment/releases/download/v1.5.0/Fragment-Windows-x64.zip"
               ><svg class="icon" aria-hidden="true"><use href="#i-win" /></svg>Download for Windows</a
             >
           </div>
           <div id="verify">
-            <h3>Verify your download</h3>
-            <p>
-              This release is unsigned. In the download folder, run the following in PowerShell and
-              compare the result with the
-              <a href="https://github.com/BGx-11/Fragment/releases/download/v1.4.0/SHA256SUMS.txt"
-                >published checksum</a
-              >.
+            <h3>Check your download</h3>
+            <p>Fragment is unsigned. Compare your ZIP with the
+              <a href="https://github.com/BGx-11/Fragment/releases/download/v1.5.0/SHA256SUMS.txt"
+                >published SHA-256 checksum</a>.
             </p>
-            <div class="hash">
-              <code>Get-FileHash .\Fragment-Windows-x64.zip</code
-              ><button aria-label="Copy PowerShell command">
-                <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
+            <div class="check-zip" hidden>
+              <input type="file" id="package-file" accept=".zip" hidden />
+              <button type="button" class="dropzone" data-input="package-file">
+                <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
+                <span><strong>Choose your ZIP or drop it here</strong>Checked in your browser. No upload.</span>
               </button>
+              <div class="result" role="status" aria-live="polite" aria-atomic="true"></div>
             </div>
-            <div class="hash">
-              <code>2ec95ff39b682aa1ad51f472b375fd8a7fcf2ec7a0de7b330ad989770e7abbb3</code
-              ><button aria-label="Copy SHA-256 checksum">
-                <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
-              </button>
-            </div>
-            <span role="status"></span>
+            <details class="manual">
+              <summary>Check with PowerShell <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg></summary>
+              <p>Run this in your download folder and compare the result with the checksum below.</p>
+              <div class="hash">
+                <code>Get-FileHash .\Fragment-Windows-x64.zip</code>
+                <button aria-label="Copy PowerShell command">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
+                </button>
+              </div>
+              <div class="hash">
+                <code id="checksum">637308c2e9afbbb7dd01a8479bdae0c05b0c378806c01435d607bc5c37e504a6</code>
+                <button aria-label="Copy SHA-256 checksum">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
+                </button>
+              </div>
+              <span role="status"></span>
+            </details>
           </div>
         </div>
       </section>
@@ -610,7 +644,7 @@
         ><img src="assets/fragment.svg" width="36" height="36" alt="" />Fragment</a
       >
       <p>By <a href="https://www.iambgx.in/">Devansh Agarwal</a></p>
-      <a href="https://github.com/BGx-11/Fragment/releases/tag/v1.4.0">Release notes</a>
+      <a href="https://github.com/BGx-11/Fragment/releases/tag/v1.5.0">Release notes</a>
       <a href="https://github.com/BGx-11/Fragment#7-zip">7-Zip license</a>
       <a href="#top"
         >Back to top <svg class="icon" aria-hidden="true"><use href="#i-up" /></svg
